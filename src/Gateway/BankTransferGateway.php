@@ -123,11 +123,16 @@ final class BankTransferGateway extends WC_Payment_Gateway
     }
 
     /**
-     * Enqueue the customer-facing instruction styles on checkout / thank-you.
+     * Enqueue the customer-facing instruction styles on every page that shows
+     * them: checkout, thank-you and the order view in My Account.
      */
     public function enqueue_frontend_assets(): void
     {
-        if (! function_exists('is_checkout') || (! is_checkout() && ! is_wc_endpoint_url('order-received'))) {
+        if (! function_exists('is_checkout')) {
+            return;
+        }
+
+        if (! is_checkout() && ! is_wc_endpoint_url('order-received') && ! is_wc_endpoint_url('view-order')) {
             return;
         }
 
