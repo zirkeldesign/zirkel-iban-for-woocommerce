@@ -44,6 +44,8 @@ function btpw_test_reset(): void
     $GLOBALS['btpw_test_orders'] = [];
     $GLOBALS['btpw_test_gateway_settings'] = [];
     $GLOBALS['btpw_test_filters'] = [];
+    $GLOBALS['btpw_test_endpoint'] = '';
+    $GLOBALS['btpw_test_enqueued_styles'] = [];
 }
 
 /**
@@ -233,6 +235,24 @@ if (! function_exists('wp_strip_all_tags')) {
 }
 if (! function_exists('wp_enqueue_script')) {
     function wp_enqueue_script(string $handle, string $src = '', array $deps = [], mixed $ver = false, mixed $args = false): void {}
+}
+if (! function_exists('wp_enqueue_style')) {
+    function wp_enqueue_style(string $handle, string $src = '', array $deps = [], mixed $ver = false, string $media = 'all'): void
+    {
+        $GLOBALS['btpw_test_enqueued_styles'][] = $handle;
+    }
+}
+if (! function_exists('is_checkout')) {
+    function is_checkout(): bool
+    {
+        return ($GLOBALS['btpw_test_endpoint'] ?? '') === 'checkout';
+    }
+}
+if (! function_exists('is_wc_endpoint_url')) {
+    function is_wc_endpoint_url(string $endpoint = ''): bool
+    {
+        return ($GLOBALS['btpw_test_endpoint'] ?? '') === $endpoint;
+    }
 }
 if (! function_exists('wp_json_encode')) {
     function wp_json_encode(mixed $data): string|false
