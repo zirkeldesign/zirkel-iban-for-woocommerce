@@ -109,6 +109,7 @@ Please open an issue on [GitHub](https://github.com/zirkeldesign/zirkel-iban-for
 == Changelog ==
 
 = 1.1.9 =
+* Fixed: the GiroCode in the customer account is shown at its normal size again instead of filling the page width.
 * Improved: tested and confirmed compatible with WordPress 7.2.
 
 = 1.1.8 =
