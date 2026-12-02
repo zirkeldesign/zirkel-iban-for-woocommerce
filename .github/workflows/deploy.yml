@@ -49,15 +49,15 @@ jobs:
       - name: Install wp-cli dist-archive
         # Mirrors tests.yml, where each of these lines fixed a real CI failure:
         # no Composer auth (setup-php's token is rejected), HTTPS instead of SSH
-        # clones, v3.1.0 pinned because newer tags need a wp-cli that setup-php
-        # does not ship, and retries for the 10s clone timeout.
+        # clones, no version pin so Composer picks the tag that fits the
+        # installed wp-cli, and retries for the 10s clone timeout.
         env:
           COMPOSER_AUTH: '{}'
         run: |
           composer global config --no-plugins --unset github-oauth.github.com 2>/dev/null || true
           composer global config --no-plugins github-protocols https 2>/dev/null || true
           for attempt in 1 2 3; do
-            if wp package install wp-cli/dist-archive-command:v3.1.0 --allow-root; then
+            if wp package install wp-cli/dist-archive-command --allow-root; then
               exit 0
             fi
             echo "::warning::dist-archive install failed (attempt ${attempt}/3); retrying in $((attempt * 10))s."

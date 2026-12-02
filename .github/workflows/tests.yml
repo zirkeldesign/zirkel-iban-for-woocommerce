@@ -162,11 +162,9 @@ jobs:
         # characters, and supplying the Actions token instead made no difference.
         # dist-archive-command is public, so the fix is to authenticate not at all.
         #
-        # The version is pinned because dev-main now requires wp-cli ^3, while
-        # setup-php ships 2.12 - and the 3.2.x tags want ^2.13, which does not
-        # exist yet either. v3.1.0 is the newest tag that runs on wp-cli 2.12, and
-        # pinning it also keeps the CI build byte-identical to the local one
-        # instead of tracking a moving branch.
+        # No version pin: Composer picks the newest tag that fits the installed
+        # wp-cli (v3.1.0 on 2.12, v3.2.3 on 3.x). A pin to v3.1.0 broke as soon as
+        # setup-php moved to wp-cli 3.0.1 (December 2026).
         env:
           COMPOSER_AUTH: '{}'
         run: |
@@ -180,7 +178,7 @@ jobs:
           # before giving up: the failure mode here is transient, not a
           # misconfiguration.
           for attempt in 1 2 3; do
-            if wp package install wp-cli/dist-archive-command:v3.1.0 --allow-root; then
+            if wp package install wp-cli/dist-archive-command --allow-root; then
               exit 0
             fi
             echo "::warning::dist-archive install failed (attempt ${attempt}/3); retrying in $((attempt * 10))s."
