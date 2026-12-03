@@ -69,7 +69,15 @@ wp plugin install woocommerce --path="$WP_DIR" --activate --force --quiet
 echo "› Linking the plugin under test"
 rm -rf "$PLUGINS_DIR/zirkel-iban-for-woocommerce"
 ln -s "$PLUGIN_DIR" "$PLUGINS_DIR/zirkel-iban-for-woocommerce"
-wp plugin activate zirkel-iban-for-woocommerce --path="$WP_DIR" --quiet || true
+wp plugin activate zirkel-iban-for-woocommerce --path="$WP_DIR" || true
+# Activation may print notices and still succeed, so check the outcome rather than the exit code:
+# an inactive plugin makes the browser suite fail with "no payment methods available".
+if ! wp plugin is-active zirkel-iban-for-woocommerce --path="$WP_DIR"; then
+    echo "✖ The plugin under test did not activate:" >&2
+    wp plugin list --path="$WP_DIR" >&2
+    php -d memory_limit=1024M "$WP_BIN" plugin activate zirkel-iban-for-woocommerce --path="$WP_DIR" --debug >&2 || true
+    exit 1
+fi
 
 # --- storefront the browser suite can actually reach -------------------------
 # None of this matters to the PHP integration suite, which boots WordPress in
