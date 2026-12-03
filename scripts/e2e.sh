@@ -17,7 +17,7 @@ cd "$PLUGIN_DIR"
 WP_DIR="${BTPW_WP_ROOT:-$PLUGIN_DIR/.wp-integration}"
 WP_BIN="$(command -v wp || true)"
 [[ -n "$WP_BIN" ]] || { echo "✖ wp-cli not found on PATH." >&2; exit 1; }
-wp() { php -d memory_limit=1024M "$WP_BIN" "$@" --path="$WP_DIR"; }
+wp() { php -d memory_limit=1024M "$WP_BIN" "$@" --path="$WP_DIR" --context=cli; }
 
 if [[ ! -d "$WP_DIR" ]]; then
     echo "› No environment yet, provisioning it first"
@@ -42,7 +42,10 @@ echo "› Serving the store on $BASE"
 wp option update siteurl "$BASE" --quiet
 wp option update home "$BASE" --quiet
 
-php -d memory_limit=1024M "$WP_BIN" server --host=127.0.0.1 --port="$PORT" --path="$WP_DIR" \
+# PHP's own server rather than `wp server`: since wp-cli 3 its router refuses static files behind
+# the plugin symlink, so the block checkout script 404s and no payment method is offered.
+# Without a router, php -S hands every path that is not a file to index.php, which is all WordPress needs.
+php -d memory_limit=1024M -S "127.0.0.1:$PORT" -t "$WP_DIR" \
     >/tmp/btpw-e2e-server.log 2>&1 &
 SERVER_PID=$!
 cleanup() { kill "$SERVER_PID" 2>/dev/null || true; }

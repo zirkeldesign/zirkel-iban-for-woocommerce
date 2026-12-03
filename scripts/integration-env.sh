@@ -31,7 +31,10 @@ if [[ -z "$WP_BIN" ]]; then
     exit 1
 fi
 
-wp() { php -d memory_limit=1024M "$WP_BIN" "$@"; }
+# wp-cli 3 runs some commands (plugin activate among them) as a faked admin request. The first
+# admin request after installing WooCommerce redirects to its setup wizard and exits, which
+# leaves the store half set up without any error. --context=cli is what wp-cli 2 did by default.
+wp() { php -d memory_limit=1024M "$WP_BIN" "$@" --context=cli; }
 
 if [[ "${1:-}" == "--fresh" ]]; then
     echo "› Removing $WP_DIR"
@@ -69,7 +72,11 @@ wp plugin install woocommerce --path="$WP_DIR" --activate --force --quiet
 echo "› Linking the plugin under test"
 rm -rf "$PLUGINS_DIR/zirkel-iban-for-woocommerce"
 ln -s "$PLUGIN_DIR" "$PLUGINS_DIR/zirkel-iban-for-woocommerce"
-wp plugin activate zirkel-iban-for-woocommerce --path="$WP_DIR" --quiet || true
+wp plugin activate zirkel-iban-for-woocommerce --path="$WP_DIR" --quiet
+if ! wp plugin is-active zirkel-iban-for-woocommerce --path="$WP_DIR"; then
+    echo "✖ The plugin under test did not activate." >&2
+    exit 1
+fi
 
 # --- storefront the browser suite can actually reach -------------------------
 # None of this matters to the PHP integration suite, which boots WordPress in
