@@ -69,13 +69,11 @@ wp plugin install woocommerce --path="$WP_DIR" --activate --force --quiet
 echo "› Linking the plugin under test"
 rm -rf "$PLUGINS_DIR/zirkel-iban-for-woocommerce"
 ln -s "$PLUGIN_DIR" "$PLUGINS_DIR/zirkel-iban-for-woocommerce"
-wp plugin activate zirkel-iban-for-woocommerce --path="$WP_DIR" || true
-# Activation may print notices and still succeed, so check the outcome rather than the exit code:
-# an inactive plugin makes the browser suite fail with "no payment methods available".
+# wp-cli 3 runs `plugin activate` as a faked admin request, and the first admin request after
+# installing WooCommerce redirects to its setup wizard and exits, so nothing gets activated.
+wp plugin activate zirkel-iban-for-woocommerce --path="$WP_DIR" --context=cli --quiet
 if ! wp plugin is-active zirkel-iban-for-woocommerce --path="$WP_DIR"; then
-    echo "✖ The plugin under test did not activate:" >&2
-    wp plugin list --path="$WP_DIR" >&2
-    php -d memory_limit=1024M "$WP_BIN" plugin activate zirkel-iban-for-woocommerce --path="$WP_DIR" --debug >&2 || true
+    echo "✖ The plugin under test did not activate." >&2
     exit 1
 fi
 
