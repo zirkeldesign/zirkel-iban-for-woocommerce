@@ -383,3 +383,21 @@ describe('Payment reference', function (): void {
             ->and(BankTransferGateway::referenceNotice([]))->toContain('order number as the payment reference');
     });
 });
+
+describe('BankTransferGateway::enqueue_frontend_assets', function (): void {
+    it('loads the instruction styles where the GiroCode is shown', function (string $endpoint): void {
+        $GLOBALS['btpw_test_endpoint'] = $endpoint;
+
+        (new BankTransferGateway)->enqueue_frontend_assets();
+
+        expect($GLOBALS['btpw_test_enqueued_styles'])->toBe(['btpw-frontend-bank-transfer']);
+    })->with(['checkout', 'order-received', 'view-order']);
+
+    it('leaves other pages alone', function (): void {
+        $GLOBALS['btpw_test_endpoint'] = 'orders';
+
+        (new BankTransferGateway)->enqueue_frontend_assets();
+
+        expect($GLOBALS['btpw_test_enqueued_styles'])->toBe([]);
+    });
+});
