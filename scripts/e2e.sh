@@ -17,7 +17,7 @@ cd "$PLUGIN_DIR"
 WP_DIR="${BTPW_WP_ROOT:-$PLUGIN_DIR/.wp-integration}"
 WP_BIN="$(command -v wp || true)"
 [[ -n "$WP_BIN" ]] || { echo "✖ wp-cli not found on PATH." >&2; exit 1; }
-wp() { php -d memory_limit=1024M "$WP_BIN" "$@" --path="$WP_DIR"; }
+wp() { php -d memory_limit=1024M "$WP_BIN" "$@" --path="$WP_DIR" --context=cli; }
 
 if [[ ! -d "$WP_DIR" ]]; then
     echo "› No environment yet, provisioning it first"
