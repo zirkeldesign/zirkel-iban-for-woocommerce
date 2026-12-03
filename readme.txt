@@ -2,7 +2,7 @@
 Contributors: zirkeldesign, d.sturm
 Tags: bank transfer, vorkasse, banküberweisung, sepa, iban
 Requires at least: 6.5
-Tested up to: 7.2
+Tested up to: 7.1
 Requires PHP: 8.3
 Stable tag: 1.1.9
 License: GPL-2.0-or-later
@@ -110,7 +110,6 @@ Please open an issue on [GitHub](https://github.com/zirkeldesign/zirkel-iban-for
 
 = 1.1.9 =
 * Fixed: the GiroCode in the customer account is shown at its normal size again instead of filling the page width.
-* Improved: tested and confirmed compatible with WordPress 7.2.
 
 = 1.1.8 =
 * Fixed: the GiroCode for banking apps now appears on the thank-you page and in the customer account.
