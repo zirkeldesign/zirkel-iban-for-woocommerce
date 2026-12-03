@@ -57,6 +57,12 @@ curl -sf -o /dev/null "$BASE/" || { echo "✖ Server did not come up:"; cat /tmp
 PRODUCT_ID="$(wp post list --post_type=product --format=ids --posts_per_page=1 2>/dev/null | tr -d '[:space:]')"
 GATEWAY_TITLE="${BTPW_E2E_GATEWAY_TITLE:-$(wp eval 'echo get_option("woocommerce_stripe_bank_transfer_settings")["title"] ?? "Bank Transfer";' 2>/dev/null | tail -1)}"
 
+# DEBUG-E2E
+wp option get woocommerce_stripe_bank_transfer_settings --format=json || true
+wp option get woocommerce_currency || true
+wp wc payment_gateway list --user=admin --fields=id,enabled,title || true
+wp eval 'foreach (WC()->payment_gateways()->payment_gateways() as $id => $g) { echo $id, " ", get_class($g), " ", $g->enabled, PHP_EOL; }' || true
+curl -s "$BASE/wp-json/wc/store/v1/cart" -c /tmp/cj -b /tmp/cj | head -c 0; curl -s "$BASE/?add-to-cart=$PRODUCT_ID" -c /tmp/cj -b /tmp/cj -o /dev/null; curl -s "$BASE/wp-json/wc/store/v1/cart" -b /tmp/cj | php -r '$c=json_decode(stream_get_contents(STDIN),true); var_dump($c["payment_methods"] ?? $c);' | head -20
 echo "› Running the browser suite (product $PRODUCT_ID, gateway \"$GATEWAY_TITLE\")"
 BTPW_E2E_URL="$BASE" \
 BTPW_E2E_PRODUCT_ID="$PRODUCT_ID" \
