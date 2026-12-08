@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.10] - 2026-12-08
+
+### Changed
+
+- "Tested up to" is now 7.2. Verified against WordPress 7.2 RC5 and again against the final release: Pint, PHPStan, the unit tests and Plugin Check on the built zip (0 errors, 0 warnings). The integration suite against the Stripe test API was last run for 1.1.9 against RC1 and not repeated; nothing in the plugin changed since.
+
 ## [1.1.9] - 2026-12-08
 
 ### Fixed
