@@ -46,6 +46,20 @@ final class BankTransferGateway extends WC_Payment_Gateway
         'mx_bank_account' => 'mx_bank_transfer',
     ];
 
+    /**
+     * The one currency Stripe accepts for each transfer type. Any other is
+     * refused when the PaymentIntent is created.
+     *
+     * @var array<string, string>
+     */
+    private const TRANSFER_CURRENCIES = [
+        'eu_bank_transfer' => 'EUR',
+        'gb_bank_transfer' => 'GBP',
+        'us_bank_transfer' => 'USD',
+        'jp_bank_transfer' => 'JPY',
+        'mx_bank_transfer' => 'MXN',
+    ];
+
     public bool $testmode = false;
 
     public string $test_secret_key = '';
@@ -313,11 +327,27 @@ final class BankTransferGateway extends WC_Payment_Gateway
     }
 
     /**
-     * Hide the gateway when the cart total is below Stripe's minimum.
+     * Whether Stripe accepts this currency for the configured transfer type.
+     * A transfer type this list does not know is not second-guessed.
+     */
+    public function supports_currency(string $currency): bool
+    {
+        $accepted = self::TRANSFER_CURRENCIES[$this->transfer_type] ?? null;
+
+        return $accepted === null || strtoupper($currency) === $accepted;
+    }
+
+    /**
+     * Hide the gateway when Stripe would refuse the payment: the shop currency
+     * does not fit the transfer type, or the cart total is below the minimum.
      */
     public function is_available(): bool
     {
         if (! parent::is_available()) {
+            return false;
+        }
+
+        if (! $this->supports_currency(get_woocommerce_currency())) {
             return false;
         }
 
