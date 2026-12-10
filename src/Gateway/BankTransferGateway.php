@@ -193,6 +193,31 @@ final class BankTransferGateway extends WC_Payment_Gateway
         if ($notice !== false) {
             echo wp_kses_post($notice);
         }
+
+        $currencyNotice = $this->currency_notice();
+        if ($currencyNotice !== '') {
+            echo '<div class="notice notice-warning"><p>'.esc_html($currencyNotice).'</p></div>';
+        }
+    }
+
+    /**
+     * Tells the merchant why the method is missing from the checkout. Empty
+     * when the shop currency fits the transfer type.
+     */
+    public function currency_notice(): string
+    {
+        $currency = get_woocommerce_currency();
+
+        if ($this->supports_currency($currency)) {
+            return '';
+        }
+
+        return sprintf(
+            /* translators: 1: currency the bank transfer type needs, e.g. EUR. 2: shop currency, e.g. USD. */
+            __('This bank transfer type only works in %1$s, but the shop currency is %2$s. The payment method is hidden at checkout until the two match.', 'zirkel-iban-for-woocommerce'),
+            self::TRANSFER_CURRENCIES[$this->transfer_type],
+            $currency
+        );
     }
 
     public function clear_integration_cache(): void

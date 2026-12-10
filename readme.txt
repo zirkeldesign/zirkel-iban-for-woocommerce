@@ -110,6 +110,8 @@ Please open an issue on [GitHub](https://github.com/zirkeldesign/zirkel-iban-for
 
 = 1.1.11 =
 * Fixed: The payment method is no longer offered when the shop currency does not match the selected bank transfer type (for example a US dollar shop with EU bank transfers). Stripe refuses such payments, so these orders always ended in "Payment failed".
+* Fixed: The bank details in the customer account line up again, also with longer labels such as the German ones.
+* Added: The payment method settings show a warning when the shop currency does not match the bank transfer type, so it is clear why the method is hidden.
 * Improved: Updated the bundled Stripe library.
 
 = 1.1.10 =
