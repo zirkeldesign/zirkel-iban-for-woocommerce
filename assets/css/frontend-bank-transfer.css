@@ -44,6 +44,11 @@
 	display: inline;
 }
 
+/* On the label, not the value, so a value that wraps is not indented. */
+.btpw-payment-details strong {
+	margin-inline-end: 0.35em;
+}
+
 /*
  * Table rows, so the label column grows with the longest translated label and
  * all values start at the same position.

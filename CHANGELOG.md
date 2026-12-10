@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The payment method is no longer offered when the shop currency does not fit the configured bank transfer type (euro for EU, pound for UK, dollar for US, yen for Japan, peso for Mexico). Stripe refuses any other currency when the payment is created, so every such order ended in "Payment failed".
 - The integration environment now sets up a euro shop in Germany. It kept WooCommerce's default of a dollar shop in the US, where the order-placing browser test could not pass. Nobody saw it because that test is skipped without a Stripe test key, and CI has none.
-- The bank details in the customer account line up again. The label column had a fixed minimum width, so a longer label such as the German "Name des Kontoinhabers:" pushed its value to the right. On narrow screens the value now sits below its label.
+- The bank details in the customer account line up again. The label column had a fixed minimum width, so a longer label such as the German "Name des Kontoinhabers:" pushed its value to the right. On narrow screens the value now sits below its label. The amount, order number and payment reference also keep a little more distance from their labels.
 
 ## [1.1.10] - 2026-12-08
 
