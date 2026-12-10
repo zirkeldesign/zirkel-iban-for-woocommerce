@@ -106,6 +106,13 @@ Please do not post it in an issue or the support forum. Report it privately thro
 
 Please open an issue on [GitHub](https://github.com/zirkeldesign/zirkel-iban-for-woocommerce/issues) or ask in the [support forum](https://wordpress.org/support/plugin/zirkel-iban-for-woocommerce/).
 
+== Screenshots ==
+
+1. The payment method at checkout.
+2. After the order: the virtual bank account for this customer, with a GiroCode for banking apps.
+3. Amount and payment reference in the customer account.
+4. The payment method settings.
+
 == Changelog ==
 
 = 1.1.11 =
