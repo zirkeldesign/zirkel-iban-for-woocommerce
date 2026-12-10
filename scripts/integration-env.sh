@@ -91,6 +91,12 @@ wp rewrite structure '/%postname%/' --path="$WP_DIR" --quiet
 wp rewrite flush --path="$WP_DIR" --quiet
 wp option update woocommerce_coming_soon no --path="$WP_DIR" --quiet
 
+# The gateway is set to EU bank transfers below, and Stripe takes those in euro
+# only. WooCommerce's own default is a dollar shop in the US, where the gateway
+# hides itself and an order would be refused.
+wp option update woocommerce_currency EUR --path="$WP_DIR" --quiet
+wp option update woocommerce_default_country DE --path="$WP_DIR" --quiet
+
 # The gateway has to be switched on, or the checkout shows no payment method
 # and the browser suite fails in a way that looks like a BlocksSupport bug.
 # is_available() does not check the key, so the first browser test works without

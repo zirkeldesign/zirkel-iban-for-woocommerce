@@ -150,6 +150,26 @@ describe('Stripe minimum amount', function (): void {
     });
 });
 
+describe('Shop currency', function (): void {
+    it('is hidden when the shop currency does not fit the transfer type', function (string $type, string $currency, bool $offered): void {
+        btpw_test_set_gateway_setting('enabled', 'yes');
+        btpw_test_set_gateway_setting('transfer_type', $type);
+        btpw_test_set_option('woocommerce_currency', $currency);
+
+        expect((new BankTransferGateway)->is_available())->toBe($offered);
+    })->with([
+        'EU transfer, euro' => ['eu_bank_transfer', 'EUR', true],
+        'EU transfer, dollar' => ['eu_bank_transfer', 'USD', false],
+        'EU transfer, franc' => ['eu_bank_transfer', 'CHF', false],
+        'UK transfer, pound' => ['gb_bank_transfer', 'GBP', true],
+        'UK transfer, euro' => ['gb_bank_transfer', 'EUR', false],
+        'US transfer, dollar' => ['us_bank_transfer', 'USD', true],
+        'Japanese transfer, yen' => ['jp_bank_transfer', 'JPY', true],
+        'Mexican transfer, peso' => ['mx_bank_transfer', 'MXN', true],
+        'legacy EU setting, dollar' => ['eu_bank_account', 'USD', false],
+    ]);
+});
+
 describe('Stripe financial address rendering', function (): void {
     it('reads the iban type Stripe actually sends, not "sepa"', function (): void {
         $rows = BankTransferGateway::financialAddressRows([
