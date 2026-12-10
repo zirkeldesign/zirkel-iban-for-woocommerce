@@ -188,6 +188,11 @@ if (! function_exists('do_action')) {
     function do_action(string $hook, mixed ...$args): void {}
 }
 if (! function_exists('get_option')) {
+    function get_woocommerce_currency(): string
+    {
+        return (string) ($GLOBALS['btpw_test_options']['woocommerce_currency'] ?? 'EUR');
+    }
+
     function get_option(string $key, mixed $default = false): mixed
     {
         return $GLOBALS['btpw_test_options'][$key] ?? $default;
