@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The bundled Stripe library moves from stripe-php 22.0.1 to 23.1.0, and the pinned Stripe API version from `2026-09-30.endive` to `2026-11-18.endive`. No plugin code changes: the plugin does not serialize Stripe objects and sets no Stripe account, which is what 23.0 changed. The library now rejects a webhook signing secret made only of whitespace.
+
 ### Fixed
 
 - The payment method is no longer offered when the shop currency does not fit the configured bank transfer type (euro for EU, pound for UK, dollar for US, yen for Japan, peso for Mexico). Stripe refuses any other currency when the payment is created, so every such order ended in "Payment failed".
