@@ -28,15 +28,41 @@
 }
 
 .btpw-detail {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25em 0.75em;
 	margin: 0.35em 0;
 }
 
+.btpw-detail__label,
+.btpw-detail__value {
+	display: block;
+}
+
 .btpw-detail__label {
-	min-width: 11em;
 	opacity: 0.75;
+}
+
+.btpw-payment-details .btpw-detail__value {
+	display: inline;
+}
+
+/*
+ * Table rows, so the label column grows with the longest translated label and
+ * all values start at the same position.
+ */
+@media (min-width: 600px) {
+	.btpw-detail {
+		display: table-row;
+	}
+
+	.btpw-detail__label,
+	.btpw-bank-details-box .btpw-detail__value {
+		display: table-cell;
+		padding-block: 0.175em;
+	}
+
+	.btpw-detail__label {
+		padding-inline-end: 0.75em;
+		white-space: nowrap;
+	}
 }
 
 /*
