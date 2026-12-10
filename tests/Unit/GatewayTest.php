@@ -168,6 +168,20 @@ describe('Shop currency', function (): void {
         'Mexican transfer, peso' => ['mx_bank_transfer', 'MXN', true],
         'legacy EU setting, dollar' => ['eu_bank_account', 'USD', false],
     ]);
+
+    it('tells the merchant which currency the transfer type needs', function (): void {
+        btpw_test_set_gateway_setting('transfer_type', 'eu_bank_transfer');
+        btpw_test_set_option('woocommerce_currency', 'USD');
+
+        expect((new BankTransferGateway)->currency_notice())->toContain('EUR')->toContain('USD');
+    });
+
+    it('has no notice when the currency fits', function (): void {
+        btpw_test_set_gateway_setting('transfer_type', 'gb_bank_transfer');
+        btpw_test_set_option('woocommerce_currency', 'GBP');
+
+        expect((new BankTransferGateway)->currency_notice())->toBe('');
+    });
 });
 
 describe('Stripe financial address rendering', function (): void {
