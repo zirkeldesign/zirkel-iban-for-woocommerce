@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.12] - 2026-12-13
+
 ### Added
 
 - Four screenshots for the WordPress.org listing, which had none: checkout, the bank details after the order, the payment reference in the customer account and the gateway settings.
