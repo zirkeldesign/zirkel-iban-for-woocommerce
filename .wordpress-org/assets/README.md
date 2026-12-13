@@ -14,6 +14,7 @@ are **not** part of the installed plugin — `.distignore` keeps the whole
 | `banner.svg` | Banner source — **not** deployed, only rasterized |
 | `banner-1544x500.png` | Retina banner |
 | `banner-772x250.png` | Standard banner |
+| `screenshot-1.png` to `screenshot-4.png` | Screenshots, captioned in the `== Screenshots ==` section of `readme.txt`. Taken at 1280 x 860 from the integration shop with Stripe in test mode, so the bank account shown is a Stripe test account |
 
 ## Design
 
