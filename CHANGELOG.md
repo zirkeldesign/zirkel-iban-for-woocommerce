@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The deploy to WordPress.org no longer fails when a package source on the CI runner is unavailable. Installing Subversion failed on the first attempt for 1.1.11 and 1.1.12, each time because of a different source, and the release reached WordPress.org only after the run was restarted. `bin/install-svn.sh` now tolerates a failing source and retries.
+
 ## [1.1.12] - 2026-12-13
 
 ### Added

@@ -87,6 +87,12 @@ jobs:
           # README that sit there as sources.
           bin/stage-wporg-assets.sh build/wporg-assets >/dev/null
 
+      # The deploy action installs svn itself when it is missing, with a
+      # plain apt-get that a single flaky package source breaks. Installing it
+      # here first makes the action skip that.
+      - name: Install Subversion
+        run: bin/install-svn.sh
+
       - name: WordPress Plugin Deploy
         id: deploy
         # Large SVN commits regularly fail on the client ("Connection reset by
@@ -114,7 +120,6 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           set -euo pipefail
-          command -v svn >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq subversion; }
           VERSION="${TAG#v}"
           if bin/verify-svn-release.sh "$SLUG" "$VERSION" "build/${SLUG}"; then
             echo "::warning::The SVN commit reported an error, but tags/${VERSION} and trunk match the build. Treating the deploy as successful."
