@@ -16,9 +16,9 @@ jobs:
       SLUG: zirkel-iban-for-woocommerce
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.3'
           tools: composer, wp-cli
@@ -99,7 +99,7 @@ jobs:
         # peer", a missing transaction file) after the server has accepted
         # them. The next step decides from what actually landed in SVN.
         continue-on-error: true
-        uses: 10up/action-wordpress-plugin-deploy@stable
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
         with:
           # generate-zip is a composite action *input*; as an env var it is
           # silently ignored and no zip is produced.
