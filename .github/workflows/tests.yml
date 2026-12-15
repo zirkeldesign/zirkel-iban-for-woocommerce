@@ -86,7 +86,8 @@ jobs:
         with:
           node-version: '22'
       - run: composer install --no-interaction --prefer-dist
-      - run: npm install --no-audit --no-fund
+      # npm ci installs exactly the lockfile; this job later runs with the Stripe test key.
+      - run: npm ci --no-audit --no-fund
       - run: npx playwright install chromium --with-deps
       - name: Ensure wp-cli is present
         # setup-php prints "Could not setup wp-cli" and carries on, so a failed
