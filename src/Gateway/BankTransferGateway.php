@@ -30,6 +30,24 @@ final class BankTransferGateway extends WC_Payment_Gateway
     public const GATEWAY_ID = 'stripe_bank_transfer';
 
     /**
+     * Secret settings and the wp-config.php constant that overrides each one.
+     *
+     * @var array<string, string>
+     */
+    public const SECRET_CONSTANTS = [
+        'test_secret_key' => 'BTPW_TEST_SECRET_KEY',
+        'live_secret_key' => 'BTPW_LIVE_SECRET_KEY',
+        'webhook_secret' => 'BTPW_WEBHOOK_SECRET',
+    ];
+
+    /**
+     * The constant names looked up; a static only so tests can point them at constants of their own.
+     *
+     * @var array<string, string>
+     */
+    public static array $secretConstants = self::SECRET_CONSTANTS;
+
+    /**
      * Legacy setting values that were never valid Stripe bank-transfer types.
      *
      * Early versions stored "<cc>_bank_account" and sent it as both
@@ -100,8 +118,8 @@ final class BankTransferGateway extends WC_Payment_Gateway
         $this->description = $this->get_option('description');
         $this->enabled = $this->get_option('enabled');
         $this->testmode = $this->get_option('testmode') === 'yes';
-        $this->test_secret_key = (string) $this->get_option('test_secret_key');
-        $this->live_secret_key = (string) $this->get_option('live_secret_key');
+        $this->test_secret_key = $this->secret_option('test_secret_key');
+        $this->live_secret_key = $this->secret_option('live_secret_key');
         $this->transfer_type = self::normaliseTransferType((string) $this->get_option('transfer_type', 'eu_bank_transfer'));
         $this->default_currency = (string) $this->get_option('default_currency', 'eur');
         $this->debug_mode = $this->get_option('debug_mode') === 'yes';
@@ -157,6 +175,76 @@ final class BankTransferGateway extends WC_Payment_Gateway
             [],
             \BTPW_VERSION
         );
+    }
+
+    /**
+     * A secret setting, taken from its wp-config.php constant when that is set.
+     */
+    public function secret_option(string $key): string
+    {
+        return self::secret_constant($key) ?? (string) $this->get_option($key);
+    }
+
+    /**
+     * The value of the constant that overrides a secret setting, or null when it is not set.
+     */
+    public static function secret_constant(string $key): ?string
+    {
+        $constant = self::$secretConstants[$key] ?? '';
+
+        return $constant !== '' && defined($constant) && (string) constant($constant) !== '' ? (string) constant($constant) : null;
+    }
+
+    /**
+     * Render a secret field without its stored value, so the key never reaches the page source.
+     *
+     * @param  string  $key
+     * @param  array<string, mixed>  $data
+     */
+    public function generate_password_html($key, $data): string
+    {
+        if (! isset(self::SECRET_CONSTANTS[$key])) {
+            return parent::generate_password_html($key, $data);
+        }
+
+        if (self::secret_constant($key) !== null) {
+            $data['disabled'] = true;
+            $data['placeholder'] = __('Set in wp-config.php', 'zirkel-iban-for-woocommerce');
+            $data['description'] = sprintf(
+                /* translators: %s: PHP constant name */
+                __('Defined by the %s constant in wp-config.php.', 'zirkel-iban-for-woocommerce'),
+                '<code>'.esc_html(self::$secretConstants[$key]).'</code>'
+            );
+            $data['desc_tip'] = false;
+        } elseif ((string) $this->get_option($key) !== '') {
+            $data['placeholder'] = __('Saved. Leave empty to keep it.', 'zirkel-iban-for-woocommerce');
+        }
+
+        $stored = $this->settings[$key] ?? null;
+        $this->settings[$key] = '';
+
+        try {
+            return (string) parent::generate_password_html($key, $data);
+        } finally {
+            $this->settings[$key] = $stored;
+        }
+    }
+
+    /**
+     * Keep the stored secret when the field comes back empty (it is rendered empty) or is set by a constant.
+     *
+     * @param  string  $key
+     * @param  string|null  $value
+     */
+    public function validate_password_field($key, $value): string
+    {
+        $value = trim(stripslashes((string) $value));
+
+        if (isset(self::SECRET_CONSTANTS[$key]) && ($value === '' || self::secret_constant($key) !== null)) {
+            return (string) ($this->settings[$key] ?? '');
+        }
+
+        return $value;
     }
 
     /**

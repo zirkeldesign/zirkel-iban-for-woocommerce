@@ -46,6 +46,7 @@ function btpw_test_reset(): void
     $GLOBALS['btpw_test_filters'] = [];
     $GLOBALS['btpw_test_endpoint'] = '';
     $GLOBALS['btpw_test_enqueued_styles'] = [];
+    ZirkelDesign\BankTransfersForWooCommerce\Gateway\BankTransferGateway::$secretConstants = ZirkelDesign\BankTransfersForWooCommerce\Gateway\BankTransferGateway::SECRET_CONSTANTS;
 }
 
 /**
@@ -418,6 +419,19 @@ if (! class_exists('WC_Payment_Gateway')) {
         public function process_admin_options(): bool
         {
             return true;
+        }
+
+        /** @param array<string, mixed> $data */
+        public function generate_password_html(string $key, array $data): string
+        {
+            return sprintf(
+                '<input type="password" name="%s" value="%s" placeholder="%s"%s><p>%s</p>',
+                esc_attr($key),
+                esc_attr((string) $this->get_option($key)),
+                esc_attr((string) ($data['placeholder'] ?? '')),
+                empty($data['disabled']) ? '' : ' disabled',
+                (string) ($data['description'] ?? '')
+            );
         }
     }
 }
