@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Japanese yen amounts are no longer multiplied by 100. Stripe counts JPY in whole yen, but the plugin converted every currency to cents, so a yen order asked Stripe for a hundred times its total and could never be paid in full. Refunds, the amount check in the webhook, order notes, the received and outstanding amounts on the order and the customer balance in the user profile were off by the same factor. All conversions now go through `Payment\Amount`. Yen orders placed before this fix still carry the old payment in Stripe; the customer has to pay them again from the "Pay for order" page, which creates a payment with the right amount.
+
 ## [1.1.13] - 2026-12-15
 
 ### Fixed

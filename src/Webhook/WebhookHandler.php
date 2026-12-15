@@ -11,6 +11,7 @@ use WC_Order;
 use WP_REST_Request;
 use WP_REST_Response;
 use ZirkelDesign\BankTransfersForWooCommerce\Gateway\BankTransferGateway;
+use ZirkelDesign\BankTransfersForWooCommerce\Payment\Amount;
 
 if (! defined('ABSPATH')) {
     exit;
@@ -387,7 +388,7 @@ final class WebhookHandler
 
     private function format_amount(int $minor, string $currency): string
     {
-        $amount = $minor / 100;
+        $amount = Amount::fromMinor($minor, $currency);
 
         return function_exists('wc_price')
             ? wp_strip_all_tags(wc_price($amount, ['currency' => strtoupper($currency)]))
