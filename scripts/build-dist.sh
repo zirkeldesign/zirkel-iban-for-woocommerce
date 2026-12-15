@@ -14,6 +14,10 @@ set -euo pipefail
 
 SLUG="zirkel-iban-for-woocommerce"
 STRAUSS_VERSION="0.29.0"
+# SHA-256 of that release's strauss.phar. Release assets can be replaced after
+# the fact, and this phar rewrites the SDK code that ships in the zip, so the
+# download is checked against the digest GitHub reported for the release.
+STRAUSS_SHA256="ed4be326c72f56b48244cb820851c7fa47c1fdeabd75dd2aaff19b7d3a3e805e"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
@@ -30,6 +34,13 @@ if [ ! -f "$STRAUSS_PHAR" ]; then
   echo "⬇️  Downloading strauss.phar ${STRAUSS_VERSION} ..."
   curl -fsSL -o "$STRAUSS_PHAR" \
     "https://github.com/BrianHenryIE/strauss/releases/download/${STRAUSS_VERSION}/strauss.phar"
+fi
+
+# Checked on every build, not only after a download: a cached phar from an
+# older version or a tampered copy would otherwise be used as is.
+if [ "$(php -r 'echo hash_file("sha256", $argv[1]);' "$STRAUSS_PHAR")" != "$STRAUSS_SHA256" ]; then
+  echo "✖ bin/strauss.phar does not match the pinned SHA-256 for ${STRAUSS_VERSION}. Delete it and build again." >&2
+  exit 1
 fi
 
 echo "📁 Staging build copy ..."

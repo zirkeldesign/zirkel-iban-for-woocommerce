@@ -17,6 +17,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The job has contents: write. Nothing after this step pushes over git
+          # (the zip upload passes GH_TOKEN itself), so the token is not left in
+          # .git/config for composer, strauss or wp-cli to read.
+          persist-credentials: false
 
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
