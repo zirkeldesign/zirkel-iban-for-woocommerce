@@ -532,5 +532,10 @@ if (! class_exists('WC_Order')) {
         {
             return $this->status === $status;
         }
+
+        public function is_paid(): bool
+        {
+            return in_array($this->status, ['processing', 'completed'], true);
+        }
     }
 }

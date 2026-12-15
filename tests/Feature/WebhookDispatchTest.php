@@ -28,6 +28,8 @@ describe('WebhookHandler::dispatch order resolution', function (): void {
         (new WebhookHandler)->dispatch(btpw_event('payment_intent.succeeded', [
             'id' => 'pi_1',
             'metadata' => ['order_id' => 100],
+            'amount' => 10000,
+            'currency' => 'eur',
         ]));
 
         expect($order->status)->toBe('processing')
@@ -41,6 +43,8 @@ describe('WebhookHandler::dispatch order resolution', function (): void {
 
         (new WebhookHandler)->dispatch(btpw_event('payment_intent.succeeded', [
             'id' => 'pi_fallback',
+            'amount' => 10000,
+            'currency' => 'eur',
         ]));
 
         expect($order->status)->toBe('processing');
@@ -62,6 +66,8 @@ describe('WebhookHandler::dispatch status mapping', function (): void {
         (new WebhookHandler)->dispatch(btpw_event('payment_intent.succeeded', [
             'id' => 'pi_ok',
             'metadata' => ['order_id' => 1],
+            'amount' => 10000,
+            'currency' => 'eur',
         ]));
 
         expect($order->status)->toBe('processing')
@@ -199,6 +205,125 @@ describe('WebhookHandler::dispatch other gateways', function (): void {
         'payment_intent.processing',
         'payment_intent.requires_action',
         'payment_intent.partially_funded',
+    ]);
+});
+
+describe('WebhookHandler::dispatch intent matching', function (): void {
+    it('ignores events whose PaymentIntent is not the one stored on the order', function (string $type): void {
+        // Another shop on the same Stripe account has an order with the same number.
+        $order = new WC_Order(id: 500);
+        $order->update_meta_data('_stripe_payment_intent_id', 'pi_ours');
+        btpw_register_order($order);
+
+        (new WebhookHandler)->dispatch(btpw_event($type, [
+            'id' => 'pi_other_shop',
+            'metadata' => ['order_id' => 500],
+            'amount' => 10000,
+            'currency' => 'eur',
+            'next_action' => ['display_bank_transfer_instructions' => ['amount_remaining' => 4000]],
+        ]));
+
+        expect($order->status)->toBe('pending')
+            ->and($order->completed_with)->toBeNull()
+            ->and($order->notes)->toBe([])
+            ->and($order->saved)->toBeFalse();
+    })->with([
+        'payment_intent.succeeded',
+        'payment_intent.payment_failed',
+        'payment_intent.canceled',
+        'payment_intent.processing',
+        'payment_intent.requires_action',
+        'payment_intent.partially_funded',
+    ]);
+
+    it('completes the order with the newest intent from the order-pay page', function (): void {
+        $order = new WC_Order(id: 501);
+        $order->update_meta_data('_stripe_payment_intent_id', 'pi_new');
+        $order->update_meta_data('_btpw_previous_payment_intent_ids', ['pi_old']);
+        btpw_register_order($order);
+
+        (new WebhookHandler)->dispatch(btpw_event('payment_intent.succeeded', [
+            'id' => 'pi_new',
+            'metadata' => ['order_id' => 501],
+            'amount' => 10000,
+            'currency' => 'eur',
+        ]));
+
+        expect($order->status)->toBe('processing')
+            ->and($order->completed_with)->toBe('pi_new');
+    });
+
+    it('completes the order when the customer paid an intent it replaced earlier', function (): void {
+        $order = new WC_Order(id: 502);
+        $order->update_meta_data('_stripe_payment_intent_id', 'pi_new');
+        $order->update_meta_data('_btpw_previous_payment_intent_ids', ['pi_old']);
+        btpw_register_order($order);
+
+        (new WebhookHandler)->dispatch(btpw_event('payment_intent.succeeded', [
+            'id' => 'pi_old',
+            'metadata' => ['order_id' => 502],
+            'amount' => 10000,
+            'currency' => 'eur',
+        ]));
+
+        expect($order->status)->toBe('processing')
+            ->and($order->completed_with)->toBe('pi_old');
+    });
+
+    it('does not fail or cancel the order for an intent it replaced earlier', function (string $type): void {
+        $order = new WC_Order(id: 503);
+        $order->status = 'awaiting-transfer';
+        $order->update_meta_data('_stripe_payment_intent_id', 'pi_new');
+        $order->update_meta_data('_btpw_previous_payment_intent_ids', ['pi_old']);
+        btpw_register_order($order);
+
+        (new WebhookHandler)->dispatch(btpw_event($type, [
+            'id' => 'pi_old',
+            'metadata' => ['order_id' => 503],
+        ]));
+
+        expect($order->status)->toBe('awaiting-transfer')
+            ->and($order->saved)->toBeFalse();
+    })->with(['payment_intent.payment_failed', 'payment_intent.canceled']);
+
+    it('does not mark the order paid when amount or currency differ', function (int $amount, string $currency): void {
+        $order = new WC_Order(id: 504);
+        $order->update_meta_data('_stripe_payment_intent_id', 'pi_mismatch');
+        btpw_register_order($order);
+
+        (new WebhookHandler)->dispatch(btpw_event('payment_intent.succeeded', [
+            'id' => 'pi_mismatch',
+            'metadata' => ['order_id' => 504],
+            'amount' => $amount,
+            'currency' => $currency,
+        ]));
+
+        expect($order->status)->toBe('pending')
+            ->and($order->completed_with)->toBeNull()
+            ->and(implode(' ', $order->notes))->toContain('does not match the order total');
+    })->with([
+        'lower amount' => [100, 'eur'],
+        'other currency' => [10000, 'usd'],
+    ]);
+
+    it('leaves a paid order alone when its intent fails or is cancelled', function (string $type, string $status): void {
+        $order = new WC_Order(id: 505);
+        $order->status = $status;
+        $order->update_meta_data('_stripe_payment_intent_id', 'pi_paid');
+        btpw_register_order($order);
+
+        (new WebhookHandler)->dispatch(btpw_event($type, [
+            'id' => 'pi_paid',
+            'metadata' => ['order_id' => 505],
+        ]));
+
+        expect($order->status)->toBe($status)
+            ->and($order->notes)->toBe([])
+            ->and($order->saved)->toBeFalse();
+    })->with([
+        ['payment_intent.payment_failed', 'processing'],
+        ['payment_intent.canceled', 'processing'],
+        ['payment_intent.canceled', 'completed'],
     ]);
 });
 

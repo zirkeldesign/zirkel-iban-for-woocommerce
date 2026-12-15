@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A Stripe webhook now changes an order only when it belongs to that order's own payment. Before, the order number in the payment was enough: with two shops on one Stripe account (staging and live, for example), a payment in one shop could mark the order with the same number in the other shop as paid, and an older, unused payment of an order that was cancelled in Stripe later could cancel the order after it had been paid. Paid orders are no longer set to failed or cancelled, and an order is only marked as paid when the amount and currency match; otherwise it gets a note asking to check the payment in Stripe. A customer who paid with the bank details shown before a second attempt on the payment page still gets the order completed.
+
 - The deploy to WordPress.org no longer fails when a package source on the CI runner is unavailable. Installing Subversion failed on the first attempt for 1.1.11 and 1.1.12, each time because of a different source, and the release reached WordPress.org only after the run was restarted. `bin/install-svn.sh` now tolerates a failing source and retries.
 
 ## [1.1.12] - 2026-12-13

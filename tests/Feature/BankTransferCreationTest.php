@@ -28,6 +28,17 @@ describe('BankTransferGateway::create_bank_transfer_for_order', function (): voi
             ->and($order->saved)->toBeTrue();
     });
 
+    it('remembers the intent it replaces when the order is paid again', function (): void {
+        $order = new WC_Order(id: 502);
+        $order->update_meta_data('_stripe_payment_intent_id', 'pi_first');
+
+        btpw_configured_gateway('pi_second')->create_bank_transfer_for_order($order);
+        btpw_configured_gateway('pi_third')->create_bank_transfer_for_order($order);
+
+        expect($order->get_meta('_stripe_payment_intent_id'))->toBe('pi_third')
+            ->and($order->get_meta('_btpw_previous_payment_intent_ids'))->toBe(['pi_first', 'pi_second']);
+    });
+
     it('throws when no Stripe client is configured', function (): void {
         $gateway = new BankTransferGateway;
         $order = new WC_Order(id: 1);
