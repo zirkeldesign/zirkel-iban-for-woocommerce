@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The "Awaiting Bank Transfer" order status is registered with `public => false`, like WooCommerce's own statuses. It was public, which made it eligible for front-end queries. The status still shows in the admin order lists and the order can still be paid on the order-pay page.
 
+- Requests that create a Stripe PaymentIntent, customer or refund now carry an idempotency key, so a request retried after a lost response does not create a second object. The PaymentIntent key is per order and attempt, so a new attempt on the order-pay page still gets a new intent. The refund key is derived from the WooCommerce refund being created, so two refunds of the same amount stay two refunds. Each key also contains a hash of the request, which keeps keys apart for shops that share one Stripe account.
+
 ## [1.1.14] - 2026-12-15
 
 ### Fixed

@@ -9,6 +9,7 @@ use Stripe\Exception\ApiErrorException;
 use Stripe\StripeClient;
 use Throwable;
 use WC_Order;
+use WC_Order_Refund;
 use WC_Payment_Gateway;
 use WP_Error;
 use ZirkelDesign\BankTransfersForWooCommerce\Payment\Amount;
@@ -102,6 +103,11 @@ final class BankTransferGateway extends WC_Payment_Gateway
      */
     private ?object $stripe = null;
 
+    /**
+     * The WooCommerce refund being created, so its Stripe refund can carry an idempotency key.
+     */
+    private ?WC_Order_Refund $pending_refund = null;
+
     public function __construct()
     {
         $this->id = self::GATEWAY_ID;
@@ -148,6 +154,7 @@ final class BankTransferGateway extends WC_Payment_Gateway
             $this->process_admin_options();
         });
         add_action('woocommerce_update_options_payment_gateways_'.$this->id, [$this, 'clear_integration_cache']);
+        add_action('woocommerce_create_refund', [$this, 'remember_refund']);
         add_action('woocommerce_thankyou_'.$this->id, [$this, 'thankyou_page']);
         add_action('woocommerce_view_order', [$this, 'view_order_instructions'], 5);
         add_action('woocommerce_email_before_order_table', [$this, 'email_instructions'], 10, 3);
@@ -636,11 +643,12 @@ final class BankTransferGateway extends WC_Payment_Gateway
 
         /** @var StripeClient $stripe */
         $stripe = $this->stripe;
-        $customer = $stripe->customers->create([
+        $params = [
             'email' => $order->get_billing_email(),
             'name' => trim($order->get_billing_first_name().' '.$order->get_billing_last_name()),
             'metadata' => ['order_id' => (string) $order->get_id()],
-        ]);
+        ];
+        $customer = $stripe->customers->create($params, ['idempotency_key' => self::idempotency_key('cus', $params)]);
 
         $order->update_meta_data('_stripe_customer_id', $customer->id);
 
@@ -676,7 +684,11 @@ final class BankTransferGateway extends WC_Payment_Gateway
 
         /** @var StripeClient $stripe */
         $stripe = $this->stripe;
-        $paymentIntent = $stripe->paymentIntents->create($paymentIntentData);
+        // One key per order and attempt: a retried request returns the same intent, a new order-pay attempt gets a new one.
+        $attempt = count(array_filter((array) $order->get_meta('_btpw_previous_payment_intent_ids'))) + ((string) $order->get_meta('_stripe_payment_intent_id') !== '' ? 1 : 0) + 1;
+        $paymentIntent = $stripe->paymentIntents->create($paymentIntentData, [
+            'idempotency_key' => self::idempotency_key('pi-'.$orderId.'-'.$attempt, $paymentIntentData),
+        ]);
 
         /**
          * Fires after the PaymentIntent has been created.
@@ -822,7 +834,11 @@ final class BankTransferGateway extends WC_Payment_Gateway
 
             /** @var StripeClient $stripe */
             $stripe = $this->stripe;
-            $refund = $stripe->refunds->create($payload);
+            $pending = $this->pending_refund;
+            $options = $pending !== null && $pending->get_id() > 0 && $pending->get_parent_id() === $order->get_id()
+                ? ['idempotency_key' => self::idempotency_key('re-'.$pending->get_id(), $payload)]
+                : [];
+            $refund = $stripe->refunds->create($payload, $options);
 
             $order->add_order_note(sprintf(
                 /* translators: 1: Refunded amount, 2: Stripe refund ID */
@@ -839,6 +855,25 @@ final class BankTransferGateway extends WC_Payment_Gateway
 
             return new WP_Error('btpw_refund_error', $e->getMessage());
         }
+    }
+
+    /**
+     * Remember the refund WooCommerce is creating; it is saved, and has its ID, before process_refund() runs.
+     */
+    public function remember_refund(WC_Order_Refund $refund): void
+    {
+        $this->pending_refund = $refund;
+    }
+
+    /**
+     * A Stripe idempotency key. The payload hash keeps keys apart for shops sharing one Stripe account,
+     * and avoids Stripe's error for a key reused with different parameters.
+     *
+     * @param  array<string, mixed>  $params
+     */
+    private static function idempotency_key(string $scope, array $params): string
+    {
+        return 'btpw-'.$scope.'-'.hash('sha256', (string) wp_json_encode($params));
     }
 
     public function thankyou_page(int $order_id): void
