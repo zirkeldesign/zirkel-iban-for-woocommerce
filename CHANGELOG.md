@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Japanese yen amounts are no longer multiplied by 100. Stripe counts JPY in whole yen, but the plugin converted every currency to cents, so a yen order asked Stripe for a hundred times its total and could never be paid in full. Refunds, the amount check in the webhook, order notes, the received and outstanding amounts on the order and the customer balance in the user profile were off by the same factor. All conversions now go through `Payment\Amount`. Yen orders placed before this fix still carry the old payment in Stripe; the customer has to pay them again from the "Pay for order" page, which creates a payment with the right amount.
 
+- The plain-text bank details email no longer gives two different payment references. It printed the order number as "Payment reference" right below the Stripe reference that the email asks the customer to use; a transfer with the order number is only matched by amount. The line is now labelled as the order number.
+
+### Changed
+
+- The readme section on external services named the customer's billing country as sent to Stripe. It is the shop's country, which decides the country of the IBAN.
+
 ## [1.1.13] - 2026-12-15
 
 ### Fixed
