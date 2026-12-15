@@ -48,7 +48,7 @@ This plugin connects to the Stripe API to create a payment intent and a virtual 
 
 **When data is sent:** when a customer places an order and chooses this payment method, when an order is refunded, and when the shop owner opens the customer balance panel in the admin.
 
-**What is sent:** the order number, order total and currency, the shop name, the billing country, and the customer's name and email address. The name and email are used to create a Stripe customer, which the bank-transfer flow requires because the virtual account belongs to that customer record.
+**What is sent:** the order number, order total and currency, the shop name, the shop's country (which decides the country of the IBAN), and the customer's name and email address. The name and email are used to create a Stripe customer, which the bank-transfer flow requires because the virtual account belongs to that customer record.
 
 **What is received:** the virtual bank account details (IBAN/BIC or the equivalent for other rails) that are shown to the customer, and webhook notifications about the payment status.
 

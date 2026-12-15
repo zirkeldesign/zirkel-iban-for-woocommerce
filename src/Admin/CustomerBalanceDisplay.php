@@ -9,6 +9,7 @@ use Throwable;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_User;
+use ZirkelDesign\BankTransfersForWooCommerce\Payment\Amount;
 use ZirkelDesign\BankTransfersForWooCommerce\Stripe\ClientFactory;
 use ZirkelDesign\BankTransfersForWooCommerce\Stripe\PluginIntegration;
 
@@ -498,7 +499,7 @@ final class CustomerBalanceDisplay
 
     private function format_stripe_amount(int $amount, string $currency = 'usd'): string
     {
-        return wc_price($amount / 100, ['currency' => strtoupper($currency)]);
+        return wc_price(Amount::fromMinor($amount, $currency), ['currency' => strtoupper($currency)]);
     }
 
     private function get_gateway_instance(): ?object

@@ -11,6 +11,7 @@ use Throwable;
 use WC_Order;
 use WC_Payment_Gateway;
 use WP_Error;
+use ZirkelDesign\BankTransfersForWooCommerce\Payment\Amount;
 use ZirkelDesign\BankTransfersForWooCommerce\Payment\GiroCode;
 use ZirkelDesign\BankTransfersForWooCommerce\Stripe\ClientFactory;
 use ZirkelDesign\BankTransfersForWooCommerce\Stripe\PluginIntegration;
@@ -724,7 +725,7 @@ final class BankTransferGateway extends WC_Payment_Gateway
             $payload = ['payment_intent' => $paymentIntentId];
 
             if ($amount !== null) {
-                $payload['amount'] = absint(wc_format_decimal((string) ((float) $amount * 100), 0));
+                $payload['amount'] = Amount::toMinor((float) $amount, $order->get_currency());
             }
 
             if ($reason !== '') {
@@ -834,7 +835,7 @@ final class BankTransferGateway extends WC_Payment_Gateway
         // so it is skipped in emails, where no script runs.
         // WC_Order::get_total() returns a numeric string, not a float.
         $total = (float) $order->get_total();
-        $received = ((int) $order->get_meta('_btpw_amount_received')) / 100;
+        $received = Amount::fromMinor((int) $order->get_meta('_btpw_amount_received'), $order->get_currency());
         $outstanding = $received > 0 && $received < $total ? $total - $received : $total;
 
         if (! $forEmail && $sepaAddress !== null) {
@@ -1104,10 +1105,13 @@ final class BankTransferGateway extends WC_Payment_Gateway
         }
     }
 
-    /** Also used by the webhook to check a paid amount against the order. */
+    /**
+     * The order total in Stripe's smallest unit of the order currency (whole yen for JPY).
+     * Also used by the webhook to check a paid amount against the order.
+     */
     public static function get_order_total_in_cents(WC_Order $order): int
     {
-        return absint(wc_format_decimal((string) ($order->get_total() * 100), 0));
+        return Amount::toMinor($order->get_total(), $order->get_currency());
     }
 
     private function log(string $message, string $level = 'info'): void
