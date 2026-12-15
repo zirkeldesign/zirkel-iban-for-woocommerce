@@ -4,7 +4,7 @@ Tags: bank transfer, vorkasse, banküberweisung, sepa, iban
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.1.12
+Stable tag: 1.1.13
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,6 +114,9 @@ Please open an issue on [GitHub](https://github.com/zirkeldesign/zirkel-iban-for
 4. The payment method settings.
 
 == Changelog ==
+
+= 1.1.13 =
+* Fixed: Stripe payment notifications now only update the order they belong to. Before, a shop sharing its Stripe account with another shop (for example staging and live) could see orders marked as paid by a payment in the other shop, and an older payment request from the "Pay for order" page could cancel an order that was already paid. An order is now only marked as paid when the amount and currency match.
 
 = 1.1.12 =
 * Added: Screenshots on the plugin page. No change to the plugin itself.
