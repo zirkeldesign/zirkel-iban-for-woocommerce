@@ -107,6 +107,12 @@ final class WebhookHandler
             return;
         }
 
+        if ($order !== null && str_starts_with($type, 'payment_intent.') && ! $this->is_intent_of_order($order, $object, $type)) {
+            $this->log(sprintf('Ignoring %s for order #%d: %s is not the order\'s PaymentIntent', $type, $order->get_id(), (string) ($object['id'] ?? '')));
+
+            return;
+        }
+
         match ($type) {
             'payment_intent.succeeded' => $this->handle_payment_succeeded($object),
             'payment_intent.payment_failed' => $this->handle_payment_failed($object),
@@ -138,6 +144,22 @@ final class WebhookHandler
             return;
         }
 
+        $amount = (int) ($paymentIntent['amount'] ?? 0);
+        $currency = (string) ($paymentIntent['currency'] ?? '');
+
+        if ($amount !== BankTransferGateway::get_order_total_in_cents($order) || strtolower($currency) !== strtolower($order->get_currency())) {
+            $order->add_order_note(sprintf(
+                /* translators: 1: Amount paid in Stripe, 2: Payment Intent ID */
+                __('Stripe reports a completed bank transfer of %1$s, which does not match the order total. The order was not marked as paid. Please check the payment in Stripe. Payment Intent ID: %2$s', 'zirkel-iban-for-woocommerce'),
+                $this->format_amount($amount, $currency),
+                $paymentIntent['id'] ?? ''
+            ));
+            $order->save();
+            $this->log('Amount or currency mismatch for order #'.$order->get_id(), 'error');
+
+            return;
+        }
+
         $order->payment_complete($paymentIntent['id'] ?? '');
         $order->add_order_note(sprintf(
             /* translators: %s: Payment Intent ID */
@@ -159,6 +181,13 @@ final class WebhookHandler
 
         if ($order === null) {
             $this->log('Order not found for payment_intent: '.($paymentIntent['id'] ?? ''), 'error');
+
+            return;
+        }
+
+        // An intent the order no longer uses can fail or be cancelled after the order was paid.
+        if ($order->is_paid()) {
+            $this->log('Ignoring failed payment for paid order #'.$order->get_id());
 
             return;
         }
@@ -189,6 +218,13 @@ final class WebhookHandler
 
         if ($order === null) {
             $this->log('Order not found for payment_intent: '.($paymentIntent['id'] ?? ''), 'error');
+
+            return;
+        }
+
+        // An intent the order no longer uses can fail or be cancelled after the order was paid.
+        if ($order->is_paid()) {
+            $this->log('Ignoring canceled payment for paid order #'.$order->get_id());
 
             return;
         }
@@ -356,6 +392,29 @@ final class WebhookHandler
         return function_exists('wc_price')
             ? wp_strip_all_tags(wc_price($amount, ['currency' => strtoupper($currency)]))
             : number_format($amount, 2).' '.strtoupper($currency);
+    }
+
+    /**
+     * Whether a PaymentIntent event belongs to this order.
+     *
+     * The order_id metadata alone is not proof: another shop on the same Stripe account has orders
+     * with the same numbers. An earlier intent of the order, replaced on the order-pay page, may
+     * still complete it, but never change its status otherwise.
+     *
+     * @param  array<string, mixed>  $paymentIntent
+     */
+    private function is_intent_of_order(WC_Order $order, array $paymentIntent, string $type): bool
+    {
+        $stored = (string) $order->get_meta('_stripe_payment_intent_id');
+        $id = (string) ($paymentIntent['id'] ?? '');
+
+        if ($stored === '' || $id === $stored) {
+            return true;
+        }
+
+        return $type === 'payment_intent.succeeded'
+            && $id !== ''
+            && in_array($id, (array) $order->get_meta('_btpw_previous_payment_intent_ids'), true);
     }
 
     /**

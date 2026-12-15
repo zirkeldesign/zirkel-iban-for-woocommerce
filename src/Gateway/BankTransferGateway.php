@@ -431,7 +431,7 @@ final class BankTransferGateway extends WC_Payment_Gateway
         }
 
         $data = [
-            'amount' => $this->get_order_total_in_cents($order),
+            'amount' => self::get_order_total_in_cents($order),
             'currency' => strtolower($order->get_currency()),
             // API 2026-09-30.endive dropped the writable payment_method_types.
             // Dynamic payment methods are no substitute: this intent is
@@ -597,6 +597,14 @@ final class BankTransferGateway extends WC_Payment_Gateway
          * @param  self  $gateway
          */
         do_action('btpw_payment_intent_created', $paymentIntent, $order, $this);
+
+        // Order-pay creates a new intent each time and leaves the old one open. Remember the old
+        // ones, so the webhook still completes the order when the customer paid one of them.
+        $previousId = (string) $order->get_meta('_stripe_payment_intent_id');
+
+        if ($previousId !== '' && $previousId !== $paymentIntent->id) {
+            $order->update_meta_data('_btpw_previous_payment_intent_ids', [...array_filter((array) $order->get_meta('_btpw_previous_payment_intent_ids')), $previousId]);
+        }
 
         $order->update_meta_data('_stripe_payment_intent_id', $paymentIntent->id);
         $order->update_meta_data('_stripe_payment_intent_status', $paymentIntent->status);
@@ -1096,7 +1104,8 @@ final class BankTransferGateway extends WC_Payment_Gateway
         }
     }
 
-    private function get_order_total_in_cents(WC_Order $order): int
+    /** Also used by the webhook to check a paid amount against the order. */
+    public static function get_order_total_in_cents(WC_Order $order): int
     {
         return absint(wc_format_decimal((string) ($order->get_total() * 100), 0));
     }
