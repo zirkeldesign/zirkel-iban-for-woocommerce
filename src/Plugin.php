@@ -88,7 +88,8 @@ final class Plugin
         add_action('init', static function (): void {
             register_post_status('wc-awaiting-transfer', [
                 'label' => _x('Awaiting Bank Transfer', 'Order status', 'zirkel-iban-for-woocommerce'),
-                'public' => true,
+                // Same visibility as WooCommerce's own statuses: orders are not public content.
+                'public' => false,
                 'exclude_from_search' => false,
                 'show_in_admin_all_list' => true,
                 'show_in_admin_status_list' => true,

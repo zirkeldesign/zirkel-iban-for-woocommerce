@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The settings page no longer prints the stored Stripe secret keys and webhook secret into the HTML. The fields show a placeholder instead, and saving with an empty field keeps the stored value. The optional `wp-config.php` constants `BTPW_LIVE_SECRET_KEY`, `BTPW_TEST_SECRET_KEY` and `BTPW_WEBHOOK_SECRET` take precedence over the settings; a field set by a constant is shown disabled and saving leaves the stored option untouched. The gateway, the webhook and the customer balance in the user profile all read the keys through `BankTransferGateway::secret_option()`.
 
+- The "Awaiting Bank Transfer" order status is registered with `public => false`, like WooCommerce's own statuses. It was public, which made it eligible for front-end queries. The status still shows in the admin order lists and the order can still be paid on the order-pay page.
+
 ## [1.1.14] - 2026-12-15
 
 ### Fixed
