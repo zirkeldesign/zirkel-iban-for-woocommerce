@@ -4,7 +4,7 @@ Tags: bank transfer, vorkasse, banküberweisung, sepa, iban
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.1.14
+Stable tag: 1.1.15
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -117,6 +117,11 @@ Please open an issue on [GitHub](https://github.com/zirkeldesign/zirkel-iban-for
 4. The payment method settings.
 
 == Changelog ==
+
+= 1.1.15 =
+* Security: The settings page no longer prints the saved Stripe keys and the webhook secret into the page. Leave a field empty to keep the saved key. The keys can also be set in `wp-config.php` with `BTPW_LIVE_SECRET_KEY`, `BTPW_TEST_SECRET_KEY` and `BTPW_WEBHOOK_SECRET`.
+* Security: The "Awaiting Bank Transfer" order status is no longer public, like WooCommerce's own order statuses.
+* Improved: A request to Stripe that is retried after a lost connection no longer creates a second payment, customer or refund.
 
 = 1.1.14 =
 * Fixed: Orders in Japanese yen asked Stripe for a hundred times the order total and could never be paid in full. Refunds and the amounts shown on the order were off by the same factor. Yen orders placed before this update have to be paid again from the "Pay for order" page.
