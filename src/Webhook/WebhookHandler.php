@@ -52,7 +52,7 @@ final class WebhookHandler
             return new WP_REST_Response(['error' => 'Gateway not configured'], 500);
         }
 
-        $webhookSecret = (string) $gateway->get_option('webhook_secret');
+        $webhookSecret = $gateway->secret_option('webhook_secret');
 
         // Hard requirement: without a configured secret and a signature we
         // refuse to process. Never trust an unverified payload.
@@ -449,17 +449,17 @@ final class WebhookHandler
     }
 
     /**
-     * @return object|null The gateway instance, if registered.
+     * @return BankTransferGateway|null The gateway instance, if registered.
      */
-    private function get_gateway_instance(): ?object
+    private function get_gateway_instance(): ?BankTransferGateway
     {
         if (! function_exists('WC')) {
             return null;
         }
 
-        $gateways = WC()->payment_gateways()->payment_gateways();
+        $gateway = WC()->payment_gateways()->payment_gateways()[BankTransferGateway::GATEWAY_ID] ?? null;
 
-        return $gateways['stripe_bank_transfer'] ?? null;
+        return $gateway instanceof BankTransferGateway ? $gateway : null;
     }
 
     private function log(string $message, string $level = 'info'): void

@@ -9,6 +9,7 @@ use Stripe\Exception\ApiErrorException;
 use Stripe\StripeClient;
 use Throwable;
 use WC_Order;
+use WC_Order_Refund;
 use WC_Payment_Gateway;
 use WP_Error;
 use ZirkelDesign\BankTransfersForWooCommerce\Payment\Amount;
@@ -28,6 +29,24 @@ if (! defined('ABSPATH')) {
 final class BankTransferGateway extends WC_Payment_Gateway
 {
     public const GATEWAY_ID = 'stripe_bank_transfer';
+
+    /**
+     * Secret settings and the wp-config.php constant that overrides each one.
+     *
+     * @var array<string, string>
+     */
+    public const SECRET_CONSTANTS = [
+        'test_secret_key' => 'BTPW_TEST_SECRET_KEY',
+        'live_secret_key' => 'BTPW_LIVE_SECRET_KEY',
+        'webhook_secret' => 'BTPW_WEBHOOK_SECRET',
+    ];
+
+    /**
+     * The constant names looked up; a static only so tests can point them at constants of their own.
+     *
+     * @var array<string, string>
+     */
+    public static array $secretConstants = self::SECRET_CONSTANTS;
 
     /**
      * Legacy setting values that were never valid Stripe bank-transfer types.
@@ -84,6 +103,11 @@ final class BankTransferGateway extends WC_Payment_Gateway
      */
     private ?object $stripe = null;
 
+    /**
+     * The WooCommerce refund being created, so its Stripe refund can carry an idempotency key.
+     */
+    private ?WC_Order_Refund $pending_refund = null;
+
     public function __construct()
     {
         $this->id = self::GATEWAY_ID;
@@ -100,8 +124,8 @@ final class BankTransferGateway extends WC_Payment_Gateway
         $this->description = $this->get_option('description');
         $this->enabled = $this->get_option('enabled');
         $this->testmode = $this->get_option('testmode') === 'yes';
-        $this->test_secret_key = (string) $this->get_option('test_secret_key');
-        $this->live_secret_key = (string) $this->get_option('live_secret_key');
+        $this->test_secret_key = $this->secret_option('test_secret_key');
+        $this->live_secret_key = $this->secret_option('live_secret_key');
         $this->transfer_type = self::normaliseTransferType((string) $this->get_option('transfer_type', 'eu_bank_transfer'));
         $this->default_currency = (string) $this->get_option('default_currency', 'eur');
         $this->debug_mode = $this->get_option('debug_mode') === 'yes';
@@ -130,6 +154,7 @@ final class BankTransferGateway extends WC_Payment_Gateway
             $this->process_admin_options();
         });
         add_action('woocommerce_update_options_payment_gateways_'.$this->id, [$this, 'clear_integration_cache']);
+        add_action('woocommerce_create_refund', [$this, 'remember_refund']);
         add_action('woocommerce_thankyou_'.$this->id, [$this, 'thankyou_page']);
         add_action('woocommerce_view_order', [$this, 'view_order_instructions'], 5);
         add_action('woocommerce_email_before_order_table', [$this, 'email_instructions'], 10, 3);
@@ -157,6 +182,76 @@ final class BankTransferGateway extends WC_Payment_Gateway
             [],
             \BTPW_VERSION
         );
+    }
+
+    /**
+     * A secret setting, taken from its wp-config.php constant when that is set.
+     */
+    public function secret_option(string $key): string
+    {
+        return self::secret_constant($key) ?? (string) $this->get_option($key);
+    }
+
+    /**
+     * The value of the constant that overrides a secret setting, or null when it is not set.
+     */
+    public static function secret_constant(string $key): ?string
+    {
+        $constant = self::$secretConstants[$key] ?? '';
+
+        return $constant !== '' && defined($constant) && (string) constant($constant) !== '' ? (string) constant($constant) : null;
+    }
+
+    /**
+     * Render a secret field without its stored value, so the key never reaches the page source.
+     *
+     * @param  string  $key
+     * @param  array<string, mixed>  $data
+     */
+    public function generate_password_html($key, $data): string
+    {
+        if (! isset(self::SECRET_CONSTANTS[$key])) {
+            return parent::generate_password_html($key, $data);
+        }
+
+        if (self::secret_constant($key) !== null) {
+            $data['disabled'] = true;
+            $data['placeholder'] = __('Set in wp-config.php', 'zirkel-iban-for-woocommerce');
+            $data['description'] = sprintf(
+                /* translators: %s: PHP constant name */
+                __('Defined by the %s constant in wp-config.php.', 'zirkel-iban-for-woocommerce'),
+                '<code>'.esc_html(self::$secretConstants[$key]).'</code>'
+            );
+            $data['desc_tip'] = false;
+        } elseif ((string) $this->get_option($key) !== '') {
+            $data['placeholder'] = __('Saved. Leave empty to keep it.', 'zirkel-iban-for-woocommerce');
+        }
+
+        $stored = $this->settings[$key] ?? null;
+        $this->settings[$key] = '';
+
+        try {
+            return (string) parent::generate_password_html($key, $data);
+        } finally {
+            $this->settings[$key] = $stored;
+        }
+    }
+
+    /**
+     * Keep the stored secret when the field comes back empty (it is rendered empty) or is set by a constant.
+     *
+     * @param  string  $key
+     * @param  string|null  $value
+     */
+    public function validate_password_field($key, $value): string
+    {
+        $value = trim(stripslashes((string) $value));
+
+        if (isset(self::SECRET_CONSTANTS[$key]) && ($value === '' || self::secret_constant($key) !== null)) {
+            return (string) ($this->settings[$key] ?? '');
+        }
+
+        return $value;
     }
 
     /**
@@ -548,11 +643,12 @@ final class BankTransferGateway extends WC_Payment_Gateway
 
         /** @var StripeClient $stripe */
         $stripe = $this->stripe;
-        $customer = $stripe->customers->create([
+        $params = [
             'email' => $order->get_billing_email(),
             'name' => trim($order->get_billing_first_name().' '.$order->get_billing_last_name()),
             'metadata' => ['order_id' => (string) $order->get_id()],
-        ]);
+        ];
+        $customer = $stripe->customers->create($params, ['idempotency_key' => self::idempotency_key('cus', $params)]);
 
         $order->update_meta_data('_stripe_customer_id', $customer->id);
 
@@ -588,7 +684,11 @@ final class BankTransferGateway extends WC_Payment_Gateway
 
         /** @var StripeClient $stripe */
         $stripe = $this->stripe;
-        $paymentIntent = $stripe->paymentIntents->create($paymentIntentData);
+        // One key per order and attempt: a retried request returns the same intent, a new order-pay attempt gets a new one.
+        $attempt = count(array_filter((array) $order->get_meta('_btpw_previous_payment_intent_ids'))) + ((string) $order->get_meta('_stripe_payment_intent_id') !== '' ? 1 : 0) + 1;
+        $paymentIntent = $stripe->paymentIntents->create($paymentIntentData, [
+            'idempotency_key' => self::idempotency_key('pi-'.$orderId.'-'.$attempt, $paymentIntentData),
+        ]);
 
         /**
          * Fires after the PaymentIntent has been created.
@@ -734,7 +834,11 @@ final class BankTransferGateway extends WC_Payment_Gateway
 
             /** @var StripeClient $stripe */
             $stripe = $this->stripe;
-            $refund = $stripe->refunds->create($payload);
+            $pending = $this->pending_refund;
+            $options = $pending !== null && $pending->get_id() > 0 && $pending->get_parent_id() === $order->get_id()
+                ? ['idempotency_key' => self::idempotency_key('re-'.$pending->get_id(), $payload)]
+                : [];
+            $refund = $stripe->refunds->create($payload, $options);
 
             $order->add_order_note(sprintf(
                 /* translators: 1: Refunded amount, 2: Stripe refund ID */
@@ -751,6 +855,25 @@ final class BankTransferGateway extends WC_Payment_Gateway
 
             return new WP_Error('btpw_refund_error', $e->getMessage());
         }
+    }
+
+    /**
+     * Remember the refund WooCommerce is creating; it is saved, and has its ID, before process_refund() runs.
+     */
+    public function remember_refund(WC_Order_Refund $refund): void
+    {
+        $this->pending_refund = $refund;
+    }
+
+    /**
+     * A Stripe idempotency key. The payload hash keeps keys apart for shops sharing one Stripe account,
+     * and avoids Stripe's error for a key reused with different parameters.
+     *
+     * @param  array<string, mixed>  $params
+     */
+    private static function idempotency_key(string $scope, array $params): string
+    {
+        return 'btpw-'.$scope.'-'.hash('sha256', (string) wp_json_encode($params));
     }
 
     public function thankyou_page(int $order_id): void

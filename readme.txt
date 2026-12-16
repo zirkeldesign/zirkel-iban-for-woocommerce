@@ -74,6 +74,9 @@ Yes. It can reuse the API credentials stored by the official WooCommerce Stripe 
 = Is the webhook required? =
 Yes, for automatic reconciliation. A signing secret must be configured — the plugin refuses to process unverified webhook requests.
 
+= Can I keep the Stripe keys out of the database? =
+Yes. Define them in `wp-config.php` and they take precedence over the settings page: `define( 'BTPW_LIVE_SECRET_KEY', 'sk_live_...' );`, `define( 'BTPW_TEST_SECRET_KEY', 'sk_test_...' );` and `define( 'BTPW_WEBHOOK_SECRET', 'whsec_...' );`. Each field set this way is shown disabled. Keys saved on the settings page are never printed back into the page; leave a field empty to keep the saved key.
+
 = Can I really take live payments with the free version? =
 Yes. The free version is not limited to Stripe test mode. Stripe's own transaction fees apply, as with any payment method.
 

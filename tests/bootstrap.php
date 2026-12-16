@@ -46,6 +46,8 @@ function btpw_test_reset(): void
     $GLOBALS['btpw_test_filters'] = [];
     $GLOBALS['btpw_test_endpoint'] = '';
     $GLOBALS['btpw_test_enqueued_styles'] = [];
+    $GLOBALS['btpw_test_stripe_options'] = [];
+    ZirkelDesign\BankTransfersForWooCommerce\Gateway\BankTransferGateway::$secretConstants = ZirkelDesign\BankTransfersForWooCommerce\Gateway\BankTransferGateway::SECRET_CONSTANTS;
 }
 
 /**
@@ -58,9 +60,14 @@ function btpw_fake_stripe_client(string $intentId = 'pi_test', string $status = 
     {
         public function __construct(private string $id, private string $status) {}
 
-        /** @param array<string, mixed> $data */
-        public function create(array $data): object
+        /**
+         * @param  array<string, mixed>  $data
+         * @param  array<string, mixed>  $opts
+         */
+        public function create(array $data, array $opts = []): object
         {
+            $GLOBALS['btpw_test_stripe_options']['paymentIntents'][] = $opts;
+
             return (object) [
                 'id' => $this->id,
                 'status' => $this->status,
@@ -73,10 +80,14 @@ function btpw_fake_stripe_client(string $intentId = 'pi_test', string $status = 
 
     $refunds = new class
     {
-        /** @param array<string, mixed> $data */
-        public function create(array $data): object
+        /**
+         * @param  array<string, mixed>  $data
+         * @param  array<string, mixed>  $opts
+         */
+        public function create(array $data, array $opts = []): object
         {
             $GLOBALS['btpw_test_last_refund'] = $data;
+            $GLOBALS['btpw_test_stripe_options']['refunds'][] = $opts;
 
             return (object) ['id' => 're_test', 'status' => 'succeeded'];
         }
@@ -84,10 +95,14 @@ function btpw_fake_stripe_client(string $intentId = 'pi_test', string $status = 
 
     $customers = new class
     {
-        /** @param array<string, mixed> $data */
-        public function create(array $data): object
+        /**
+         * @param  array<string, mixed>  $data
+         * @param  array<string, mixed>  $opts
+         */
+        public function create(array $data, array $opts = []): object
         {
             $GLOBALS['btpw_test_last_customer'] = $data;
+            $GLOBALS['btpw_test_stripe_options']['customers'][] = $opts;
 
             return (object) ['id' => 'cus_test'];
         }
@@ -418,6 +433,39 @@ if (! class_exists('WC_Payment_Gateway')) {
         public function process_admin_options(): bool
         {
             return true;
+        }
+
+        /** @param array<string, mixed> $data */
+        public function generate_password_html(string $key, array $data): string
+        {
+            return sprintf(
+                '<input type="password" name="%s" value="%s" placeholder="%s"%s><p>%s</p>',
+                esc_attr($key),
+                esc_attr((string) $this->get_option($key)),
+                esc_attr((string) ($data['placeholder'] ?? '')),
+                empty($data['disabled']) ? '' : ' disabled',
+                (string) ($data['description'] ?? '')
+            );
+        }
+    }
+}
+
+/**
+ * Minimal WC_Order_Refund fake: only what the gateway reads.
+ */
+if (! class_exists('WC_Order_Refund')) {
+    class WC_Order_Refund
+    {
+        public function __construct(private int $id = 0, private int $parentId = 0) {}
+
+        public function get_id(): int
+        {
+            return $this->id;
+        }
+
+        public function get_parent_id(): int
+        {
+            return $this->parentId;
         }
     }
 }

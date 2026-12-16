@@ -9,6 +9,7 @@ use Throwable;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_User;
+use ZirkelDesign\BankTransfersForWooCommerce\Gateway\BankTransferGateway;
 use ZirkelDesign\BankTransfersForWooCommerce\Payment\Amount;
 use ZirkelDesign\BankTransfersForWooCommerce\Stripe\ClientFactory;
 use ZirkelDesign\BankTransfersForWooCommerce\Stripe\PluginIntegration;
@@ -36,7 +37,7 @@ final class CustomerBalanceDisplay
     /**
      * Gateway instance.
      */
-    private ?object $gateway = null;
+    private ?BankTransferGateway $gateway = null;
 
     public const REST_NAMESPACE = 'zirkel-iban-for-woocommerce/v1';
 
@@ -127,9 +128,7 @@ final class CustomerBalanceDisplay
         $client = PluginIntegration::getStripeClient($testmode);
 
         if ($client === false) {
-            $secretKey = $testmode
-                ? (string) $this->gateway->get_option('test_secret_key')
-                : (string) $this->gateway->get_option('live_secret_key');
+            $secretKey = $this->gateway->secret_option($testmode ? 'test_secret_key' : 'live_secret_key');
 
             if ($secretKey === '') {
                 return false;
@@ -502,14 +501,14 @@ final class CustomerBalanceDisplay
         return wc_price(Amount::fromMinor($amount, $currency), ['currency' => strtoupper($currency)]);
     }
 
-    private function get_gateway_instance(): ?object
+    private function get_gateway_instance(): ?BankTransferGateway
     {
         if (! function_exists('WC')) {
             return null;
         }
 
-        $gateways = WC()->payment_gateways()->payment_gateways();
+        $gateway = WC()->payment_gateways()->payment_gateways()[BankTransferGateway::GATEWAY_ID] ?? null;
 
-        return $gateways['stripe_bank_transfer'] ?? null;
+        return $gateway instanceof BankTransferGateway ? $gateway : null;
     }
 }
