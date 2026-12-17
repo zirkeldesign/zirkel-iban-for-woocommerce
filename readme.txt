@@ -4,7 +4,7 @@ Tags: bank transfer, vorkasse, banküberweisung, sepa, iban
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.1.15
+Stable tag: 1.1.16
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -117,6 +117,9 @@ Please open an issue on [GitHub](https://github.com/zirkeldesign/zirkel-iban-for
 4. The payment method settings.
 
 == Changelog ==
+
+= 1.1.16 =
+* New: The payment settings show, for live and test mode, whether bank transfers are switched on in your Stripe account, with a link to the right place in the Stripe dashboard when they are not.
 
 = 1.1.15 =
 * Security: The settings page no longer prints the saved Stripe keys and the webhook secret into the page. Leave a field empty to keep the saved key. The keys can also be set in `wp-config.php` with `BTPW_LIVE_SECRET_KEY`, `BTPW_TEST_SECRET_KEY` and `BTPW_WEBHOOK_SECRET`.
