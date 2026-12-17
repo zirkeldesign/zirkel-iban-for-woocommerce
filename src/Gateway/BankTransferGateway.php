@@ -351,7 +351,7 @@ final class BankTransferGateway extends WC_Payment_Gateway
             return '';
         }
 
-        return '<div class="notice '.($allActive ? 'notice-success' : 'notice-warning').' inline"><p>'
+        return '<div class="notice '.($allActive ? 'notice-success' : 'notice-warning').'"><p>'
             .esc_html__('Bank transfers in your Stripe account', 'zirkel-iban-for-woocommerce').'<br>'
             .implode('<br>', $lines).'</p></div>';
     }
