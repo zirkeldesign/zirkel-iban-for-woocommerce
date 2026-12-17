@@ -14,6 +14,7 @@ use WC_Payment_Gateway;
 use WP_Error;
 use ZirkelDesign\BankTransfersForWooCommerce\Payment\Amount;
 use ZirkelDesign\BankTransfersForWooCommerce\Payment\GiroCode;
+use ZirkelDesign\BankTransfersForWooCommerce\Stripe\BankTransferStatus;
 use ZirkelDesign\BankTransfersForWooCommerce\Stripe\ClientFactory;
 use ZirkelDesign\BankTransfersForWooCommerce\Stripe\PluginIntegration;
 
@@ -255,12 +256,22 @@ final class BankTransferGateway extends WC_Payment_Gateway
     }
 
     /**
-     * Resolve the effective secret key, preferring a detected Stripe plugin.
+     * Resolve the secret key for the current mode.
      */
     private function resolve_secret_key(): string
     {
-        if (PluginIntegration::shouldUseExistingCredentials($this)) {
-            $credentials = PluginIntegration::getStripeCredentials($this->testmode);
+        return $this->secret_key_for($this->testmode);
+    }
+
+    /**
+     * The secret key for the given mode: the gateway's own, else a detected Stripe plugin's.
+     */
+    public function secret_key_for(bool $testmode): string
+    {
+        $own = $testmode ? $this->test_secret_key : $this->live_secret_key;
+
+        if ($own === '' && PluginIntegration::activeAdapter() !== null) {
+            $credentials = PluginIntegration::getStripeCredentials($testmode);
 
             if ($credentials !== false && ! empty($credentials['secret_key'])) {
                 $this->log('Using Stripe credentials from: '.$credentials['source']);
@@ -269,7 +280,7 @@ final class BankTransferGateway extends WC_Payment_Gateway
             }
         }
 
-        return $this->testmode ? $this->test_secret_key : $this->live_secret_key;
+        return $own;
     }
 
     public function admin_notices(): void
@@ -294,6 +305,55 @@ final class BankTransferGateway extends WC_Payment_Gateway
         if ($currencyNotice !== '') {
             echo '<div class="notice notice-warning"><p>'.esc_html($currencyNotice).'</p></div>';
         }
+
+        echo wp_kses_post($this->bank_transfer_status_notice());
+    }
+
+    /**
+     * Whether the Stripe account accepts bank transfers, per mode that has a
+     * key. Links to the dashboard where it is switched on when it does not.
+     * Empty when no mode has a key.
+     */
+    public function bank_transfer_status_notice(): string
+    {
+        $lines = [];
+        $allActive = true;
+
+        foreach (['live' => false, 'test' => true] as $mode => $testmode) {
+            $key = $this->secret_key_for($testmode);
+
+            if ($key === '') {
+                continue;
+            }
+
+            $status = BankTransferStatus::forKey($key);
+            $allActive = $allActive && $status === BankTransferStatus::ACTIVE;
+
+            $label = $mode === 'live' ? __('Live mode', 'zirkel-iban-for-woocommerce') : __('Test mode', 'zirkel-iban-for-woocommerce');
+            $text = match ($status) {
+                BankTransferStatus::ACTIVE => __('active.', 'zirkel-iban-for-woocommerce'),
+                BankTransferStatus::PENDING => __('switched on, but not yet activated by Stripe.', 'zirkel-iban-for-woocommerce'),
+                BankTransferStatus::OFF => __('switched off.', 'zirkel-iban-for-woocommerce'),
+                default => __('could not be read with this API key.', 'zirkel-iban-for-woocommerce'),
+            };
+
+            $line = '<strong>'.esc_html($label).':</strong> '.esc_html($text);
+
+            if ($status !== BankTransferStatus::ACTIVE) {
+                $line .= ' <a href="'.esc_url(BankTransferStatus::dashboardUrl($testmode)).'" target="_blank" rel="noopener noreferrer">'
+                    .esc_html__('Open the payment method settings in Stripe', 'zirkel-iban-for-woocommerce').'</a>';
+            }
+
+            $lines[] = $line;
+        }
+
+        if ($lines === []) {
+            return '';
+        }
+
+        return '<div class="notice '.($allActive ? 'notice-success' : 'notice-warning').' inline"><p>'
+            .esc_html__('Bank transfers in your Stripe account', 'zirkel-iban-for-woocommerce').'<br>'
+            .implode('<br>', $lines).'</p></div>';
     }
 
     /**

@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The gateway settings page shows, for live and test mode, whether the connected Stripe account accepts bank transfers (`customer_balance`), and links to the payment method settings in the Stripe dashboard when it does not. The status is read from the account's default payment method configuration, which is what the dashboard switch changes. The plugin only reads it and never changes it, because every other Stripe checkout on the account shares that configuration.
+
 ## [1.1.15] - 2026-12-16
 
 ### Security
