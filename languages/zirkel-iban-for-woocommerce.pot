@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-15T21:04:01+00:00\n"
+"POT-Creation-Date: 2026-12-17T12:20:05+00:00\n"
 "Project-Id-Version: Zirkel Virtual IBAN for WooCommerce 1.1.15\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/zirkel-iban-for-woocommerce\n"
 "X-Domain: zirkel-iban-for-woocommerce\n"
@@ -161,7 +161,7 @@ msgid "Generates unique bank account details for this customer to receive transf
 msgstr ""
 
 #: src/Admin/CustomerBalanceDisplay.php:381
-#: src/Gateway/BankTransferGateway.php:1014
+#: src/Gateway/BankTransferGateway.php:1109
 msgid "Bank Account"
 msgstr ""
 
@@ -254,356 +254,385 @@ msgstr ""
 msgid "Your order ships as soon as the transfer arrives. Bank transfers usually take one to three business days."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:111
+#: src/Gateway/BankTransferGateway.php:118
 msgid "Bank Transfer Payments"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:112
+#: src/Gateway/BankTransferGateway.php:119
 msgid "Accept bank transfer payments via Stripe. Customers receive individual bank account details for each order."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:212
+#: src/Gateway/BankTransferGateway.php:220
 msgid "Set in wp-config.php"
 msgstr ""
 
 #. translators: %s: PHP constant name
-#: src/Gateway/BankTransferGateway.php:215
+#: src/Gateway/BankTransferGateway.php:223
 #, php-format
 msgid "Defined by the %s constant in wp-config.php."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:220
+#: src/Gateway/BankTransferGateway.php:228
 msgid "Saved. Leave empty to keep it."
 msgstr ""
 
+#: src/Gateway/BankTransferGateway.php:332
+msgid "Live mode"
+msgstr ""
+
+#: src/Gateway/BankTransferGateway.php:332
+#: src/Gateway/BankTransferGateway.php:409
+msgid "Test mode"
+msgstr ""
+
+#: src/Gateway/BankTransferGateway.php:334
+msgid "active."
+msgstr ""
+
+#: src/Gateway/BankTransferGateway.php:335
+msgid "switched on, but not yet activated by Stripe."
+msgstr ""
+
+#: src/Gateway/BankTransferGateway.php:336
+msgid "switched off."
+msgstr ""
+
+#: src/Gateway/BankTransferGateway.php:337
+msgid "could not be read with this API key."
+msgstr ""
+
+#: src/Gateway/BankTransferGateway.php:344
+msgid "Open the payment method settings in Stripe"
+msgstr ""
+
+#: src/Gateway/BankTransferGateway.php:355
+msgid "Bank transfers in your Stripe account"
+msgstr ""
+
 #. translators: 1: currency the bank transfer type needs, e.g. EUR. 2: shop currency, e.g. USD.
-#: src/Gateway/BankTransferGateway.php:306
+#: src/Gateway/BankTransferGateway.php:373
 #, php-format
 msgid "This bank transfer type only works in %1$s, but the shop currency is %2$s. The payment method is hidden at checkout until the two match."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:321
+#: src/Gateway/BankTransferGateway.php:388
 msgid "Enable/Disable"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:322
+#: src/Gateway/BankTransferGateway.php:389
 msgid "Enable Bank Transfer Payments"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:328
+#: src/Gateway/BankTransferGateway.php:395
 msgid "Title"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:330
+#: src/Gateway/BankTransferGateway.php:397
 msgid "This controls the title which the user sees during checkout."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:331
+#: src/Gateway/BankTransferGateway.php:398
 #: src/Gateway/BlocksSupport.php:69
 msgid "Bank Transfer"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:335
+#: src/Gateway/BankTransferGateway.php:402
 msgid "Description"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:337
+#: src/Gateway/BankTransferGateway.php:404
 msgid "Payment method description that the customer will see on your checkout."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:338
+#: src/Gateway/BankTransferGateway.php:405
 msgid "Pay securely using bank transfer. You will receive unique bank account details after placing your order."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:342
-msgid "Test mode"
-msgstr ""
-
-#: src/Gateway/BankTransferGateway.php:343
+#: src/Gateway/BankTransferGateway.php:410
 msgid "Enable Test Mode"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:345
+#: src/Gateway/BankTransferGateway.php:412
 msgid "Place the payment gateway in test mode using test API keys."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:350
+#: src/Gateway/BankTransferGateway.php:417
 msgid "Test Secret Key"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:352
-#: src/Gateway/BankTransferGateway.php:359
+#: src/Gateway/BankTransferGateway.php:419
+#: src/Gateway/BankTransferGateway.php:426
 msgid "Get your API keys from your Stripe account."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:357
+#: src/Gateway/BankTransferGateway.php:424
 msgid "Live Secret Key"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:364
+#: src/Gateway/BankTransferGateway.php:431
 msgid "Webhook Secret"
 msgstr ""
 
 #. translators: %s: Webhook URL
-#: src/Gateway/BankTransferGateway.php:368
+#: src/Gateway/BankTransferGateway.php:435
 #, php-format
 msgid "Enter your webhook signing secret from the Stripe Dashboard. Webhook URL: %s"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:375
+#: src/Gateway/BankTransferGateway.php:442
 msgid "Bank Transfer Type"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:377
+#: src/Gateway/BankTransferGateway.php:444
 msgid "Select the type of bank transfer to accept."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:381
-#: src/Gateway/BankTransferGateway.php:1009
+#: src/Gateway/BankTransferGateway.php:448
+#: src/Gateway/BankTransferGateway.php:1104
 msgid "EU Bank Account (SEPA)"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:382
-#: src/Gateway/BankTransferGateway.php:1011
+#: src/Gateway/BankTransferGateway.php:449
+#: src/Gateway/BankTransferGateway.php:1106
 msgid "UK Bank Account (Bacs)"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:383
-#: src/Gateway/BankTransferGateway.php:1010
+#: src/Gateway/BankTransferGateway.php:450
+#: src/Gateway/BankTransferGateway.php:1105
 msgid "US Bank Account (ACH)"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:384
-#: src/Gateway/BankTransferGateway.php:1013
+#: src/Gateway/BankTransferGateway.php:451
+#: src/Gateway/BankTransferGateway.php:1108
 msgid "Japanese Bank Account"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:385
-#: src/Gateway/BankTransferGateway.php:1012
+#: src/Gateway/BankTransferGateway.php:452
+#: src/Gateway/BankTransferGateway.php:1107
 msgid "Mexican Bank Account (SPEI)"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:389
+#: src/Gateway/BankTransferGateway.php:456
 msgid "Default Currency for Virtual Bank Accounts"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:391
+#: src/Gateway/BankTransferGateway.php:458
 msgid "Currency used when creating virtual bank account details for customers."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:395
+#: src/Gateway/BankTransferGateway.php:462
 msgid "US Dollar (USD)"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:396
+#: src/Gateway/BankTransferGateway.php:463
 msgid "Euro (EUR)"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:397
+#: src/Gateway/BankTransferGateway.php:464
 msgid "British Pound (GBP)"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:398
+#: src/Gateway/BankTransferGateway.php:465
 msgid "Japanese Yen (JPY)"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:399
+#: src/Gateway/BankTransferGateway.php:466
 msgid "Mexican Peso (MXN)"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:403
+#: src/Gateway/BankTransferGateway.php:470
 msgid "Awaiting-payment order status"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:405
+#: src/Gateway/BankTransferGateway.php:472
 msgid "Status to set on the order while waiting for the customer to complete the bank transfer."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:409
+#: src/Gateway/BankTransferGateway.php:476
 msgid "Awaiting Bank Transfer"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:410
+#: src/Gateway/BankTransferGateway.php:477
 msgid "On hold"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:411
+#: src/Gateway/BankTransferGateway.php:478
 msgid "Pending payment"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:415
+#: src/Gateway/BankTransferGateway.php:482
 msgid "Debug Mode"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:416
+#: src/Gateway/BankTransferGateway.php:483
 msgid "Enable logging"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:418
+#: src/Gateway/BankTransferGateway.php:485
 msgid "Log events to WooCommerce logs for debugging."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:485
+#: src/Gateway/BankTransferGateway.php:552
 #: src/Gateway/BlocksSupport.php:71
 msgid "After placing your order, you will receive unique bank account details to complete your payment."
 msgstr ""
 
 #. translators: 1: Order number, 2: Site name
-#: src/Gateway/BankTransferGateway.php:546
+#: src/Gateway/BankTransferGateway.php:613
 #, php-format
 msgid "Order %1$s from %2$s"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:720
+#: src/Gateway/BankTransferGateway.php:792
 msgid "Awaiting bank transfer payment."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:735
+#: src/Gateway/BankTransferGateway.php:807
 msgid "Order could not be loaded. Please try again."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:741
+#: src/Gateway/BankTransferGateway.php:813
 msgid "Payment gateway configuration error. Please contact support."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:772
+#: src/Gateway/BankTransferGateway.php:844
 msgid "Payment failed. Please try again or contact us."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:777
+#: src/Gateway/BankTransferGateway.php:849
 msgid "An error occurred while processing your payment. Please try again."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:799
+#: src/Gateway/BankTransferGateway.php:871
 msgid "Order could not be loaded."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:803
+#: src/Gateway/BankTransferGateway.php:875
 msgid "Stripe is not configured."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:809
+#: src/Gateway/BankTransferGateway.php:881
 msgid "No Stripe payment found for this order."
 msgstr ""
 
 #. translators: 1: Refunded amount, 2: Stripe refund ID
-#: src/Gateway/BankTransferGateway.php:829
+#: src/Gateway/BankTransferGateway.php:905
 #, php-format
 msgid "Refunded %1$s via Stripe bank transfer. Refund ID: %2$s"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:830
+#: src/Gateway/BankTransferGateway.php:906
 msgid "full amount"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:891
-#: src/Gateway/BankTransferGateway.php:1156
+#: src/Gateway/BankTransferGateway.php:986
+#: src/Gateway/BankTransferGateway.php:1251
 msgid "Bank Transfer Instructions"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:892
-#: src/Gateway/BankTransferGateway.php:1157
+#: src/Gateway/BankTransferGateway.php:987
+#: src/Gateway/BankTransferGateway.php:1252
 msgid "Please transfer the funds to the following bank account:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:937
+#: src/Gateway/BankTransferGateway.php:1032
 msgid "Order total:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:938
+#: src/Gateway/BankTransferGateway.php:1033
 msgid "Already received:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:939
+#: src/Gateway/BankTransferGateway.php:1034
 msgid "Still outstanding:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:941
+#: src/Gateway/BankTransferGateway.php:1036
 msgid "Amount:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:943
+#: src/Gateway/BankTransferGateway.php:1038
 #: templates/emails/plain/customer-awaiting-transfer.php:31
 msgid "Order Number:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:948
-#: src/Gateway/BankTransferGateway.php:1186
+#: src/Gateway/BankTransferGateway.php:1043
+#: src/Gateway/BankTransferGateway.php:1281
 msgid "Payment reference:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:952
+#: src/Gateway/BankTransferGateway.php:1047
 msgid "View Full Instructions"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:982
+#: src/Gateway/BankTransferGateway.php:1077
 msgid "Important: Please enter the payment reference exactly as shown, so your transfer is matched to this order automatically."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:983
+#: src/Gateway/BankTransferGateway.php:1078
 msgid "Important: Please include your order number as the payment reference."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:999
+#: src/Gateway/BankTransferGateway.php:1094
 msgid "Your bank checks the recipient name against the IBAN before releasing the transfer. Please enter the account holder name exactly as shown above. The payment is handled by our payment provider, so this name can differ from our shop name - that is normal."
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:1039
-#: src/Gateway/BankTransferGateway.php:1049
+#: src/Gateway/BankTransferGateway.php:1134
+#: src/Gateway/BankTransferGateway.php:1144
 msgid "Account Holder Name:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:1040
+#: src/Gateway/BankTransferGateway.php:1135
 msgid "IBAN:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:1041
+#: src/Gateway/BankTransferGateway.php:1136
 msgid "BIC:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:1044
-#: src/Gateway/BankTransferGateway.php:1050
-#: src/Gateway/BankTransferGateway.php:1058
+#: src/Gateway/BankTransferGateway.php:1139
+#: src/Gateway/BankTransferGateway.php:1145
+#: src/Gateway/BankTransferGateway.php:1153
 msgid "Account Number:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:1045
+#: src/Gateway/BankTransferGateway.php:1140
 msgid "Routing Number:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:1046
-#: src/Gateway/BankTransferGateway.php:1055
+#: src/Gateway/BankTransferGateway.php:1141
+#: src/Gateway/BankTransferGateway.php:1150
 msgid "Bank Name:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:1051
+#: src/Gateway/BankTransferGateway.php:1146
 msgid "Sort Code:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:1054
+#: src/Gateway/BankTransferGateway.php:1149
 msgid "CLABE:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:1059
+#: src/Gateway/BankTransferGateway.php:1154
 msgid "Bank Code:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:1060
+#: src/Gateway/BankTransferGateway.php:1155
 msgid "Branch Code:"
 msgstr ""
 
-#: src/Gateway/BankTransferGateway.php:1110
+#: src/Gateway/BankTransferGateway.php:1205
 msgid "Scan this GiroCode with your banking app to pre-fill the transfer."
 msgstr ""
 
 #: src/Plugin.php:90
-#: src/Plugin.php:125
+#: src/Plugin.php:126
 msgctxt "Order status"
 msgid "Awaiting Bank Transfer"
 msgstr ""
 
 #. translators: %s: Order count.
-#: src/Plugin.php:96
+#: src/Plugin.php:97
 #, php-format
 msgid "Awaiting bank transfer <span class=\"count\">(%s)</span>"
 msgid_plural "Awaiting bank transfer <span class=\"count\">(%s)</span>"
