@@ -62,10 +62,21 @@ final class BankTransferStatus
     }
 
     /**
-     * Payment method settings in the Stripe dashboard for the given mode.
+     * Payment method settings in the Stripe dashboard for the key's account and mode.
+     *
+     * The account ID matters: without it the dashboard opens whichever account
+     * is selected in the browser, which for a sandbox key is a different account.
      */
-    public static function dashboardUrl(bool $testmode): string
+    public static function dashboardUrl(string $secretKey, bool $testmode): string
     {
-        return 'https://dashboard.stripe.com/'.($testmode ? 'test/' : '').'settings/payment_methods';
+        try {
+            $accountId = (string) (ClientFactory::make($secretKey)?->accounts->retrieve()->id ?? '');
+        } catch (Throwable) {
+            $accountId = '';
+        }
+
+        $account = preg_match('/^acct_[A-Za-z0-9]+$/', $accountId) === 1 ? $accountId.'/' : '';
+
+        return 'https://dashboard.stripe.com/'.$account.($testmode ? 'test/' : '').'settings/payment_methods';
     }
 }

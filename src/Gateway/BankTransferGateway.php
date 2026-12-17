@@ -340,7 +340,7 @@ final class BankTransferGateway extends WC_Payment_Gateway
             $line = '<strong>'.esc_html($label).':</strong> '.esc_html($text);
 
             if ($status !== BankTransferStatus::ACTIVE) {
-                $line .= ' <a href="'.esc_url(BankTransferStatus::dashboardUrl($testmode)).'" target="_blank" rel="noopener noreferrer">'
+                $line .= ' <a href="'.esc_url(BankTransferStatus::dashboardUrl($key, $testmode)).'" target="_blank" rel="noopener noreferrer">'
                     .esc_html__('Open the payment method settings in Stripe', 'zirkel-iban-for-woocommerce').'</a>';
             }
 

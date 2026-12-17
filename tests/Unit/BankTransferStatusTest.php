@@ -14,6 +14,15 @@ use ZirkelDesign\BankTransfersForWooCommerce\Stripe\ClientFactory;
 function btpw_fake_configurations(array $byKey): void
 {
     ClientFactory::override(fn (string $key): object => (object) [
+        'accounts' => new class('acct_'.preg_replace('/[^A-Za-z0-9]/', '', $key))
+        {
+            public function __construct(private string $id) {}
+
+            public function retrieve(): object
+            {
+                return (object) ['id' => $this->id];
+            }
+        },
         'paymentMethodConfigurations' => new class($byKey[$key] ?? [])
         {
             /** @param array<int, object>|Throwable $data */
@@ -86,8 +95,20 @@ describe('Bank transfer status notice', function (): void {
         expect($notice)->toContain('notice-warning')
             ->toContain('Live mode:</strong> switched off.')
             ->toContain('Test mode:</strong> active.')
-            ->toContain('https://dashboard.stripe.com/settings/payment_methods')
-            ->not->toContain('dashboard.stripe.com/test/');
+            ->toContain('https://dashboard.stripe.com/acct_sklivex/settings/payment_methods')
+            ->not->toContain('/test/');
+    });
+
+    it('links to the test mode of the key\'s own account', function (): void {
+        btpw_fake_configurations([]);
+
+        expect(BankTransferStatus::dashboardUrl('sk_test_x', true))
+            ->toBe('https://dashboard.stripe.com/acct_sktestx/test/settings/payment_methods');
+    });
+
+    it('falls back to the selected account when the account cannot be read', function (): void {
+        expect(BankTransferStatus::dashboardUrl('', false))
+            ->toBe('https://dashboard.stripe.com/settings/payment_methods');
     });
 
     it('is a success notice when every mode is active', function (): void {
