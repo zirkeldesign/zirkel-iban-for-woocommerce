@@ -120,6 +120,7 @@ Please open an issue on [GitHub](https://github.com/zirkeldesign/zirkel-iban-for
 
 = 1.1.16 =
 * New: The payment settings show, for live and test mode, whether bank transfers are switched on in your Stripe account, with a link to the right place in the Stripe dashboard when they are not.
+* Fixed: The notice that the Stripe keys come from another Stripe plugin was not shown on the payment settings page.
 
 = 1.1.15 =
 * Security: The settings page no longer prints the saved Stripe keys and the webhook secret into the page. Leave a field empty to keep the saved key. The keys can also be set in `wp-config.php` with `BTPW_LIVE_SECRET_KEY`, `BTPW_TEST_SECRET_KEY` and `BTPW_WEBHOOK_SECRET`.

@@ -178,7 +178,7 @@ final class PluginIntegration
             '<strong>'.esc_html($adapter->label()).'</strong>'
         );
 
-        return '<div class="notice notice-info inline"><p>'.$message.'</p></div>';
+        return '<div class="notice notice-info"><p>'.$message.'</p></div>';
     }
 
     public static function clearCache(): void

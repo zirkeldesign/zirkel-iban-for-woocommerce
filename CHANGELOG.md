@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The gateway settings page shows, for live and test mode, whether the connected Stripe account accepts bank transfers (`customer_balance`), and links to the payment method settings of that account in the Stripe dashboard when it does not. The link carries the account ID, so it opens the right account for a sandbox key or a login with several accounts. The status is read from the account's default payment method configuration, which is what the dashboard switch changes. The plugin only reads it and never changes it, because every other Stripe checkout on the account shares that configuration.
 
+### Fixed
+
+- The notice about a detected Stripe plugin on the gateway settings page carried the `inline` class. WordPress only moves notices without it below the page heading, and WooCommerce hides the list the others stay in, so the notice was never visible. The new bank transfer status notice leaves the class off for the same reason.
+
 ## [1.1.15] - 2026-12-16
 
 ### Security
