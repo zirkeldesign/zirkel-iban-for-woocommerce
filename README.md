@@ -1,3 +1,5 @@
+![Zirkel Virtual IBAN for WooCommerce](.wordpress-org/assets/banner-1544x500.png)
+
 # Zirkel Virtual IBAN for WooCommerce
 
 Accept **reconciled** bank transfer payments in WooCommerce via Stripe. Each order
@@ -7,6 +9,10 @@ Stripe webhook marks the order paid automatically — no manual bank-statement
 matching.
 
 Built DACH-first: SEPA / EUR is the default.
+
+![After the order: the virtual bank account for this customer, with a GiroCode for banking apps](.wordpress-org/assets/screenshot-2.png)
+
+On WordPress.org: [wordpress.org/plugins/zirkel-iban-for-woocommerce](https://wordpress.org/plugins/zirkel-iban-for-woocommerce/), with all screenshots.
 
 ## Requirements
 
