@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Deutsch (Sie)\n"
 "Last-Translator: zirkel.design <hello@zirkel.design>\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-17T12:20:05+00:00\n"
+"PO-Revision-Date: 2026-12-22T12:22:28+00:00\n"
 "POT-Creation-Date: 2026-08-13T12:44:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: Zirkel Virtual IBAN for WooCommerce 1.0.0\n"
@@ -624,19 +624,53 @@ msgstr "Filialnummer:"
 msgid "Scan this GiroCode with your banking app to pre-fill the transfer."
 msgstr "Scannen Sie diesen GiroCode mit Ihrer Banking-App, um die Überweisung vorauszufüllen."
 
-#: src/Plugin.php:90
-#: src/Plugin.php:126
+#: src/Plugin.php:91
+#: src/Plugin.php:127
 msgctxt "Order status"
 msgid "Awaiting Bank Transfer"
 msgstr "Warten auf Banküberweisung"
 
 #. translators: %s: Order count.
-#: src/Plugin.php:97
+#: src/Plugin.php:98
 #, php-format
 msgid "Awaiting bank transfer <span class=\"count\">(%s)</span>"
 msgid_plural "Awaiting bank transfer <span class=\"count\">(%s)</span>"
 msgstr[0] "Warten auf Banküberweisung <span class=\"count\">(%s)</span>"
 msgstr[1] "Warten auf Banküberweisung <span class=\"count\">(%s)</span>"
+
+#: src/Privacy.php:48
+msgid "When you pay by bank transfer, we send your name, your email address, the order number and the order total to Stripe (Stripe Payments Europe, Ltd.). Stripe creates a customer record for you and a virtual bank account (IBAN) that you transfer the money to."
+msgstr "Wenn Sie per Banküberweisung bezahlen, senden wir Ihren Namen, Ihre E-Mail-Adresse, die Bestellnummer und den Bestellbetrag an Stripe (Stripe Payments Europe, Ltd.). Stripe legt für Sie einen Kundendatensatz und ein virtuelles Bankkonto (IBAN) an, auf das Sie das Geld überweisen."
+
+#: src/Privacy.php:49
+msgid "We store the Stripe customer ID with your account and your orders, and the bank details of the virtual account with the order, so that we can match your transfer to the order and refund it if needed. Stripe tells us when the money arrives."
+msgstr "Wir speichern die Stripe-Kunden-ID bei Ihrem Konto und Ihren Bestellungen und die Bankverbindung des virtuellen Kontos bei der Bestellung, damit wir Ihre Überweisung der Bestellung zuordnen und sie bei Bedarf erstatten können. Stripe teilt uns mit, wenn das Geld eingegangen ist."
+
+#. translators: %s: link to the Stripe privacy policy
+#: src/Privacy.php:52
+#, php-format
+msgid "Stripe processes this data under its own privacy policy: %s"
+msgstr "Stripe verarbeitet diese Daten nach seiner eigenen Datenschutzerklärung: %s"
+
+#: src/Privacy.php:74
+#: src/Privacy.php:151
+msgid "Stripe customer ID"
+msgstr "Stripe-Kunden-ID"
+
+#: src/Privacy.php:113
+#: src/Privacy.php:127
+msgid "Stripe customer (Virtual IBAN)"
+msgstr "Stripe-Kunde (Virtuelle IBAN)"
+
+#: src/Privacy.php:149
+msgid "User"
+msgstr "Benutzer"
+
+#. translators: %s: Stripe customer ID, e.g. cus_123
+#: src/Privacy.php:179
+#, php-format
+msgid "The Stripe customer %s still exists at Stripe, with any balance it holds. Delete it in the Stripe Dashboard as well."
+msgstr "Der Stripe-Kunde %s besteht bei Stripe weiter, mit einem etwaigen Guthaben. Löschen Sie ihn zusätzlich im Stripe-Dashboard."
 
 #. translators: Third-party plugin name shown in the integration notice.
 #: src/Stripe/Integration/OfficialStripeGatewayAdapter.php:27

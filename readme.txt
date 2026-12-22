@@ -101,6 +101,10 @@ Since 9 October 2025 every SEPA transfer in the EU/EEA goes through Verification
 = Does it support WooCommerce Subscriptions? =
 Bank transfers cannot be charged automatically, so subscription renewals are always manual: each renewal issues a fresh virtual bank account for the customer to pay. This is available as an optional add-on feature.
 
+= Which personal data does the plugin store, and how do I export or erase it? =
+
+The Stripe customer ID on the customer's account and on each order, and the virtual bank account details on the order. Both show up in the personal data export under Tools. The eraser removes the customer ID from the account and names it, so you can delete the customer in the Stripe Dashboard as well; the plugin never deletes anything at Stripe. When WooCommerce anonymizes an order, the customer ID and the bank details go with it. The payment intent IDs stay, because refunds need them and they say nothing about the person. Under Settings, Privacy, the plugin suggests a paragraph for your privacy policy.
+
 = Where do I report a security issue? =
 
 Please do not post it in an issue or the support forum. Report it privately through [GitHub security advisories](https://github.com/zirkeldesign/zirkel-iban-for-woocommerce/security/advisories/new). We confirm receipt, fix it, and credit you in the changelog unless you prefer not to be named.

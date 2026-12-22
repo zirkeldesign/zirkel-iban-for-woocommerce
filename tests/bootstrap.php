@@ -235,6 +235,23 @@ if (! function_exists('update_user_meta')) {
         return true;
     }
 }
+if (! function_exists('delete_user_meta')) {
+    function delete_user_meta(int $userId, string $key): bool
+    {
+        unset($GLOBALS['btpw_test_options']['user_meta_'.$userId.'_'.$key]);
+
+        return true;
+    }
+}
+if (! function_exists('get_user_by')) {
+    /** Test stub. Users are listed in $GLOBALS['btpw_test_options']['users'] as email => id. */
+    function get_user_by(string $field, string $value): object|false
+    {
+        $id = $GLOBALS['btpw_test_options']['users'][$value] ?? null;
+
+        return $field === 'email' && $id !== null ? (object) ['ID' => $id] : false;
+    }
+}
 if (! function_exists('get_bloginfo')) {
     function get_bloginfo(string $show = ''): string
     {
@@ -550,6 +567,11 @@ if (! class_exists('WC_Order')) {
         public function update_meta_data(string $key, mixed $value): void
         {
             $this->meta[$key] = $value;
+        }
+
+        public function delete_meta_data(string $key): void
+        {
+            unset($this->meta[$key]);
         }
 
         public function save(): void

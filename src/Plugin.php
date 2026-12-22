@@ -49,6 +49,7 @@ final class Plugin
         });
 
         (new CustomerBalanceDisplay)->register();
+        (new Privacy)->register();
 
         // WooCommerce ships no transactional email for a custom order status,
         // so the customer would otherwise never be sent the bank details.
