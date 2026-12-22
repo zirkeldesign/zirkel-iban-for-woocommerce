@@ -30,6 +30,7 @@ it('adds the customer ID and the virtual account to the order export', function 
 
 it('leaves orders of other gateways alone', function (): void {
     $order = btpw_privacy_order('stripe');
+    $order->update_meta_data('_stripe_bank_transfer_details', '');
     (new Privacy)->eraseOrder($order);
 
     expect((new Privacy)->exportOrder([], $order))->toBe([])
@@ -60,6 +61,35 @@ it('exports and erases the customer ID of a user and names it for Stripe', funct
         ->and($result['messages'][0])->toContain('cus_555')
         ->and(get_user_meta(5, '_stripe_customer_id', true))->toBe('')
         ->and($privacy->exportUser('ada@example.test')['data'])->toBe([]);
+});
+
+it('keeps the customer ID of a user while one of their orders still carries it', function (): void {
+    btpw_test_set_option('users', ['ada@example.test' => 5]);
+    update_user_meta(5, '_stripe_customer_id', 'cus_555');
+    $order = btpw_privacy_order();
+    $order->customerId = 5;
+    $GLOBALS['btpw_test_orders'][7] = $order;
+
+    $result = (new Privacy)->eraseUser('ada@example.test');
+
+    expect($result['items_removed'])->toBeFalse()
+        ->and($result['items_retained'])->toBeTrue()
+        ->and($result['messages'][0])->toContain('cus_555')
+        ->and(get_user_meta(5, '_stripe_customer_id', true))->toBe('cus_555');
+
+    (new Privacy)->eraseOrder($order);
+
+    expect((new Privacy)->eraseUser('ada@example.test')['items_removed'])->toBeTrue();
+});
+
+it('covers an order that carries our bank details after a switch to another gateway', function (): void {
+    $order = btpw_privacy_order('stripe');
+
+    expect((new Privacy)->exportOrder([], $order))->toHaveCount(4);
+
+    (new Privacy)->eraseOrder($order);
+
+    expect($order->get_meta('_stripe_bank_transfer_details'))->toBe('');
 });
 
 it('reports nothing for an unknown email or a user without a customer ID', function (): void {

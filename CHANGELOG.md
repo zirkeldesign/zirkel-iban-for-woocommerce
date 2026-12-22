@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- WordPress privacy tools: the personal data export includes the Stripe customer ID of the user (`_stripe_customer_id` user meta) and, through `woocommerce_privacy_export_order_personal_data`, the customer ID and the virtual bank account of each order paid with this gateway. The eraser deletes the user meta and names the customer ID in its message, since the record at Stripe stays. `woocommerce_privacy_remove_order_personal_data` deletes `_stripe_customer_id` and `_stripe_bank_transfer_details` from an anonymized order; the payment intent IDs stay for refunds. A suggested privacy policy paragraph is registered with `wp_add_privacy_policy_content()`.
+- WordPress privacy tools: the personal data export includes the Stripe customer ID of the user (`_stripe_customer_id` user meta) and, through `woocommerce_privacy_export_order_personal_data`, the customer ID and the virtual bank account of each order paid with this gateway. The eraser deletes the user meta and names the customer ID in its message, since the record at Stripe stays; while an order of the user still carries the ID it is retained instead, because `PluginIntegration::getCustomerIdFromOrders()` would copy it back. `woocommerce_privacy_remove_order_personal_data` deletes `_stripe_customer_id` and `_stripe_bank_transfer_details` from an anonymized order that was paid with this gateway or still carries its bank details; the payment intent IDs stay for refunds (their metadata at Stripe holds the customer's name and email). A suggested privacy policy paragraph is registered with `wp_add_privacy_policy_content()`.
 
 ## [1.1.16] - 2026-12-17
 

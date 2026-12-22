@@ -378,6 +378,13 @@ if (! function_exists('wc_get_orders')) {
      */
     function wc_get_orders(array $args): array
     {
+        if (isset($args['customer_id'])) {
+            $key = $args['meta_query'][0]['key'] ?? '';
+            $found = array_filter($GLOBALS['btpw_test_orders'], static fn (WC_Order $o): bool => $o->get_customer_id() === $args['customer_id'] && ($key === '' || $o->get_meta($key) !== ''));
+
+            return array_map(static fn (WC_Order $o): int => $o->get_id(), array_values($found));
+        }
+
         if (isset($args['meta_value'])) {
             foreach ($GLOBALS['btpw_test_orders'] as $order) {
                 if ($order->get_meta('_stripe_payment_intent_id') === $args['meta_value']) {
@@ -554,9 +561,11 @@ if (! class_exists('WC_Order')) {
             return $this->paymentMethod;
         }
 
+        public int $customerId = 0; // Guest order unless a test says otherwise.
+
         public function get_customer_id(): int
         {
-            return 0; // Guest order unless a test says otherwise.
+            return $this->customerId;
         }
 
         public function get_meta(string $key): mixed

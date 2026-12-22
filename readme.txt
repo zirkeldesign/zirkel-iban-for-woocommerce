@@ -103,7 +103,7 @@ Bank transfers cannot be charged automatically, so subscription renewals are alw
 
 = Which personal data does the plugin store, and how do I export or erase it? =
 
-The Stripe customer ID on the customer's account and on each order, and the virtual bank account details on the order. Both show up in the personal data export under Tools. The eraser removes the customer ID from the account and names it, so you can delete the customer in the Stripe Dashboard as well; the plugin never deletes anything at Stripe. When WooCommerce anonymizes an order, the customer ID and the bank details go with it. The payment intent IDs stay, because refunds need them and they say nothing about the person. Under Settings, Privacy, the plugin suggests a paragraph for your privacy policy.
+The Stripe customer ID on the customer's account and on each order, and the virtual bank account details on the order. Both show up in the personal data export under Tools. When WooCommerce anonymizes an order, the customer ID and the bank details go with it. The eraser removes the customer ID from the account once no order carries it any more, which with WooCommerce's default settings means the orders keep it; the eraser then says so. The payment intent IDs stay on the order, because refunds need them. The plugin never deletes anything at Stripe: the customer record and the name and email in each payment's metadata stay there, and the eraser names the customer so you can handle it in the Stripe Dashboard. Under Settings, Privacy, the plugin suggests a paragraph for your privacy policy.
 
 = Where do I report a security issue? =
 

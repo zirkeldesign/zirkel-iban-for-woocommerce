@@ -17,8 +17,8 @@ if (! defined('ABSPATH')) {
  * The Stripe customer ID and the virtual bank account sit on the order and on
  * the user. WooCommerce exports and anonymizes orders on its own; this adds
  * our fields to that, plus a user exporter and eraser for the customer ID.
- * The payment intent IDs stay on the order: refunds need them, and they hold
- * nothing about the person.
+ * The payment intent IDs stay on the order because refunds need them; the
+ * intents at Stripe carry the customer's name and email in their metadata.
  */
 final class Privacy
 {
@@ -34,7 +34,8 @@ final class Privacy
         add_filter('woocommerce_privacy_export_order_personal_data', [$this, 'exportOrder'], 10, 2);
         add_action('woocommerce_privacy_remove_order_personal_data', [$this, 'eraseOrder']);
         add_filter('wp_privacy_personal_data_exporters', [$this, 'registerExporter']);
-        add_filter('wp_privacy_personal_data_erasers', [$this, 'registerEraser']);
+        // After WooCommerce's order eraser, so orders anonymized in the same request no longer hold the ID.
+        add_filter('wp_privacy_personal_data_erasers', [$this, 'registerEraser'], 20);
     }
 
     public function policyContent(): void
@@ -64,7 +65,7 @@ final class Privacy
      */
     public function exportOrder(array $data, WC_Order $order): array
     {
-        if ($order->get_payment_method() !== BankTransferGateway::GATEWAY_ID) {
+        if (! self::isOurs($order)) {
             return $data;
         }
 
@@ -95,7 +96,7 @@ final class Privacy
      */
     public function eraseOrder(WC_Order $order): void
     {
-        if ($order->get_payment_method() !== BankTransferGateway::GATEWAY_ID) {
+        if (! self::isOurs($order)) {
             return;
         }
 
@@ -157,8 +158,10 @@ final class Privacy
     }
 
     /**
-     * Removes the customer ID from the user. The record at Stripe stays, so
-     * the message names it for the shop to delete there.
+     * Removes the customer ID from the user, unless an order of the user still
+     * carries it: the gateway would copy it back from there, so it stays until
+     * WooCommerce anonymizes those orders. The record at Stripe stays either
+     * way, so the message names it.
      *
      * @return array{items_removed: bool, items_retained: bool, messages: array<int, string>, done: bool}
      */
@@ -169,6 +172,28 @@ final class Privacy
 
         if ($user === false || $customerId === '') {
             return ['items_removed' => false, 'items_retained' => false, 'messages' => [], 'done' => true];
+        }
+
+        // phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Limit 1, one customer's orders, only on an erasure request.
+        $onOrders = wc_get_orders([
+            'customer_id' => (int) $user->ID,
+            'limit' => 1,
+            'return' => 'ids',
+            'meta_query' => [['key' => self::CUSTOMER_META, 'compare' => 'EXISTS']],
+        ]);
+        // phpcs:enable WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+
+        if ($onOrders !== []) {
+            return [
+                'items_removed' => false,
+                'items_retained' => true,
+                'messages' => [sprintf(
+                    /* translators: %s: Stripe customer ID, e.g. cus_123 */
+                    __('The Stripe customer ID %s was kept because orders of this user still carry it. It goes when WooCommerce removes the personal data from those orders.', 'zirkel-iban-for-woocommerce'),
+                    $customerId
+                )],
+                'done' => true,
+            ];
         }
 
         delete_user_meta((int) $user->ID, self::CUSTOMER_META);
@@ -183,5 +208,14 @@ final class Privacy
             )],
             'done' => true,
         ];
+    }
+
+    /**
+     * Paid with this gateway, or carrying its bank details from an earlier
+     * attempt before the customer switched to another payment method.
+     */
+    private static function isOurs(WC_Order $order): bool
+    {
+        return $order->get_payment_method() === BankTransferGateway::GATEWAY_ID || $order->get_meta(self::DETAILS_META) !== '';
     }
 }
