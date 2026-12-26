@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-17T13:07:46+00:00\n"
+"POT-Creation-Date: 2026-12-22T12:31:08+00:00\n"
 "Project-Id-Version: Zirkel Virtual IBAN for WooCommerce 1.1.16\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/zirkel-iban-for-woocommerce\n"
 "X-Domain: zirkel-iban-for-woocommerce\n"
@@ -625,19 +625,59 @@ msgstr ""
 msgid "Scan this GiroCode with your banking app to pre-fill the transfer."
 msgstr ""
 
-#: src/Plugin.php:90
-#: src/Plugin.php:126
+#: src/Plugin.php:91
+#: src/Plugin.php:127
 msgctxt "Order status"
 msgid "Awaiting Bank Transfer"
 msgstr ""
 
 #. translators: %s: Order count.
-#: src/Plugin.php:97
+#: src/Plugin.php:98
 #, php-format
 msgid "Awaiting bank transfer <span class=\"count\">(%s)</span>"
 msgid_plural "Awaiting bank transfer <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/Privacy.php:49
+msgid "When you pay by bank transfer, we send your name, your email address, the order number and the order total to Stripe (Stripe Payments Europe, Ltd.). Stripe creates a customer record for you and a virtual bank account (IBAN) that you transfer the money to."
+msgstr ""
+
+#: src/Privacy.php:50
+msgid "We store the Stripe customer ID with your account and your orders, and the bank details of the virtual account with the order, so that we can match your transfer to the order and refund it if needed. Stripe tells us when the money arrives."
+msgstr ""
+
+#. translators: %s: link to the Stripe privacy policy
+#: src/Privacy.php:53
+#, php-format
+msgid "Stripe processes this data under its own privacy policy: %s"
+msgstr ""
+
+#: src/Privacy.php:75
+#: src/Privacy.php:154
+msgid "Stripe customer ID"
+msgstr ""
+
+#: src/Privacy.php:116
+#: src/Privacy.php:130
+msgid "Stripe customer (Virtual IBAN)"
+msgstr ""
+
+#: src/Privacy.php:152
+msgid "User"
+msgstr ""
+
+#. translators: %s: Stripe customer ID, e.g. cus_123
+#: src/Privacy.php:192
+#, php-format
+msgid "The Stripe customer ID %s was kept because orders of this user still carry it. It goes when WooCommerce removes the personal data from those orders."
+msgstr ""
+
+#. translators: %s: Stripe customer ID, e.g. cus_123
+#: src/Privacy.php:206
+#, php-format
+msgid "The Stripe customer %s still exists at Stripe, with any balance it holds. Delete it in the Stripe Dashboard as well."
+msgstr ""
 
 #. translators: Third-party plugin name shown in the integration notice.
 #: src/Stripe/Integration/OfficialStripeGatewayAdapter.php:27
