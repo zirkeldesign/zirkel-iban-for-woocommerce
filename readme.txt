@@ -4,7 +4,7 @@ Tags: bank transfer, vorkasse, banküberweisung, sepa, iban
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.1.16
+Stable tag: 1.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,9 @@ Please open an issue on [GitHub](https://github.com/zirkeldesign/zirkel-iban-for
 4. The payment method settings.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: WordPress's privacy tools under Tools now cover the plugin's data. The personal data export lists the Stripe customer ID and the virtual bank account of each order, the eraser removes the customer ID once no order carries it any more, and anonymized orders lose both. A suggested paragraph for your privacy policy is added under Settings, Privacy.
 
 = 1.1.16 =
 * New: The payment settings show, for live and test mode, whether bank transfers are switched on in your Stripe account, with a link to the right place in the Stripe dashboard when they are not.
